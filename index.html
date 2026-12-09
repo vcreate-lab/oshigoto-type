@@ -627,7 +627,7 @@ const AI_MESSAGE_3 =
     }
     if (!copied) { try { copied = fallbackCopy(value); } catch (_) { copied = false; } }
     if (copied) {
-      $(buttonId).textContent = 'コピーしました。ChatGPTに貼って送ろう';
+      $(buttonId).textContent = 'コピーしました';
       clearTimeout(copyTimers[buttonId]);
       copyTimers[buttonId] = setTimeout(() => { $(buttonId).textContent = 'コピーする'; }, 3000);
     } else {
