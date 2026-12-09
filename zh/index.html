@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>工作类型诊断</title>
+<style>
+:root{color-scheme:light;--ink:#4c4948;--surface:#f5f0ef;--pink:#f3e8e6;--rose:#eed2cd;--accent:#c9a9a3;--line:#e7e7e7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{min-width:320px}
+body{margin:0;min-height:100vh;background:#ffffff;color:var(--ink);font:16px/1.8 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-feature-settings:normal}
+button{font:inherit;color:inherit;cursor:pointer;font-feature-settings:normal}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.app{width:min(100%,480px);margin:auto;padding:calc(40px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+h1,h2,p,.choice,.tie-card small{word-break:auto-phrase;line-break:strict}.screen{display:none}.screen.active{display:block}
+.brand{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 40px;color:var(--ink);font:500 13px/1.4 "EB Garamond","Cormorant Garamond",Georgia,serif;letter-spacing:.1em;text-align:center}
+.brand:before,.brand:after{content:"";height:1px;width:34px;background:var(--rose)}
+.card{background:var(--surface);padding:24px;border:0;border-radius:0}
+.start-card{text-align:center;padding:40px 24px}
+.start-card h1,.question-card h1,#tieHeading,.result-hero h1,.result-section h2{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;font-weight:500;letter-spacing:.04em}
+.start-card h1{font-size:32px;line-height:1.5;margin:16px 0 24px}
+.start-card p{margin:0 0 40px}
+.star{display:block;width:34px;height:34px;margin:0 auto;color:var(--accent)}
+.star svg{width:100%;height:100%}
+.en-label,.eyebrow{font:500 15px/1.5 "EB Garamond","Cormorant Garamond",Georgia,serif;letter-spacing:.09em;color:var(--ink)}
+.primary{display:block;width:100%;min-height:56px;padding:12px 20px;border:0;border-radius:6px;background:var(--rose);text-align:center;font-weight:500}
+.primary:after{content:"→";margin-left:16px;font-size:18px;vertical-align:-1px}
+.primary:active{background:var(--pink)}
+.note{font-size:12px;line-height:1.8;color:var(--ink);opacity:.8;margin:24px 0 0}
+.progress-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}
+.progress-row strong{font:500 19px/1.4 "EB Garamond","Cormorant Garamond",Georgia,serif;letter-spacing:.08em;white-space:nowrap}
+.top-back{min-height:40px;padding:6px 12px;border:1px solid #e7e7e7;border-radius:4px;background:#fff;font-size:13px;white-space:nowrap}
+.break-back{margin:0 0 16px}
+.progress-track{height:2px;background:var(--line);overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.question-card{margin-top:40px}
+.question-card h1{font-size:21px;line-height:1.65;margin:16px 0 32px}
+.question-hint{font-size:13px;margin:-22px 0 28px}.choices{display:grid;gap:16px}
+.choice{display:block;width:100%;min-height:72px;padding:16px;text-align:left;background:#ffffff;border:1px solid var(--line);border-radius:4px;line-height:1.7}
+.choice:hover,.choice:active,.choice.selected{background:var(--surface);border-color:var(--rose)}
+.tie-card span{display:block;font:500 22px/1.5 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;letter-spacing:.04em}
+.tie-card small{display:block;font-size:15px;font-weight:400;margin-top:8px}
+.tie-intro{margin:16px 0 24px}
+#tieHeading{font-size:23px;line-height:1.55;margin:24px 0 0}
+.back,.secondary,.reset{display:block;min-height:44px;padding:8px 0;border:0;border-radius:0;background:transparent;text-align:left;text-decoration:none}
+.back:hover,.secondary:hover,.reset:hover{text-decoration:underline;text-underline-offset:5px}
+.back{margin-top:24px}.back:before{content:"←";margin-right:12px}
+.secondary:after,.reset:after{content:"→";margin-left:12px}
+.result-hero{text-align:center;padding:48px 24px 44px;background:var(--surface);position:relative}.result-hero:before{content:"";position:absolute;inset:10px;border:1px solid var(--rose);pointer-events:none}.result-hero .star{width:48px;height:48px}.result-hero h1{position:relative;display:inline-block;padding:0 4px}.result-hero h1:after{content:"";display:block;width:48px;height:1px;background:var(--accent);margin:12px auto 0}
+.result-hero .en-label{margin:16px 0 8px}
+.result-hero h1{font-size:clamp(22px,6.4vw,30px);line-height:1.4;margin:8px 0 16px;text-wrap:balance;word-break:auto-phrase}.catch{text-wrap:balance;word-break:auto-phrase}
+.catch{font-size:17px;margin:0}
+.result-section{margin-top:24px;background:#ffffff;border:1px solid var(--line)}
+.result-section .en-label{margin:0 0 4px}
+.result-section h2{font-size:22px;line-height:1.5;margin:0 0 20px}
+.radar{display:block;width:100%;height:auto}.result-section .score-note{font-size:12px;margin-top:20px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:4px;background:var(--pink);font-size:15px}
+.scene+.scene{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.scene b{font-weight:500}
+.scene p,.result-section p{margin:5px 0 0}
+.more-field{font:500 17px/1.7 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;letter-spacing:.04em}
+.more-row p{font-size:15px}
+.more-note{font-size:13px;color:var(--ink);opacity:.8;margin-top:20px!important}
+.another-catch{font-size:15px;opacity:.8;line-height:1.7;text-wrap:balance;word-break:auto-phrase}#anotherText,.result-section h2{text-wrap:balance;word-break:auto-phrase}#anotherText b{white-space:nowrap}
+.another-link{display:block;min-height:44px;margin-top:16px;padding:8px 0;border:0;background:transparent;text-align:left;font-size:15px}
+.another-link:hover{text-decoration:underline;text-underline-offset:5px}
+.message{user-select:text;-webkit-user-select:text;width:100%;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#ffffff;border:1px solid var(--line);border-radius:4px;padding:16px;line-height:1.8;font-size:16px}
+.copy{margin-top:24px}
+.reset{margin:24px auto 0;text-align:center}
+.lang-link{display:block;margin:-12px 0 24px;font-size:13px;color:var(--ink);opacity:.7;text-align:center;text-underline-offset:4px}
+@media(max-width:375px){.app{padding-left:16px;padding-right:16px}.card{padding-left:20px;padding-right:20px}.start-card h1{font-size:30px}}
+</style></head><body><main class="app"><div class="brand" aria-hidden="true">WORK TYPE DIAGNOSIS</div>
+<section id="start" class="screen active" aria-label="开始诊断"><div class="card start-card"><span class="star" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2c0 11-7 18-18 18 11 0 18 7 18 18 0-11 7-18 18-18C27 20 20 13 20 2Z" stroke="currentColor" stroke-width="1"/><path d="M6 7v6M3 10h6M34 29v6m-3-3h6" stroke="currentColor" stroke-width=".8"/></svg></span><div class="en-label" aria-hidden="true">Work Type Check</div><h1>工作类型诊断</h1><a href="../" class="lang-link">日本語</a><p>回答48个问题，<br>就能知道最适合你的<br>工作方式类型（约7分钟）</p><button id="startButton" class="primary" type="button">开始诊断</button><button id="freshButton" class="reset" type="button" hidden>从头开始</button><button id="restoreButton" class="reset" type="button" hidden>回到上次的结果</button></div><p class="note">这个诊断参考了把性格分成9种类型的九型人格（Enneagram）理论，是为课堂制作的题目。你的回答只保存在这部手机里，不会发送到任何地方。每种类型都没有好坏之分。准不准，都请轻松享受。最后由你自己来决定。</p></section>
+<section id="question" class="screen" aria-label="问题"><div class="progress-row"><button id="topBackButton" class="top-back" type="button" hidden>← 返回</button><strong id="progressText"></strong></div><div class="progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="48" aria-valuenow="0" id="progressBar"><div class="progress-fill" id="progressFill"></div></div><div class="card question-card"><div class="eyebrow" aria-hidden="true">Question <span id="questionNumber"></span> / 048</div><h1 id="questionText">硬要选的话，<br>哪个更接近现在的你？</h1><p class="question-hint">犹豫的时候，凭直觉选就好</p><div class="choices"><button id="optionA" class="choice" type="button"></button><button id="optionB" class="choice" type="button"></button></div></div><button id="backButton" class="back" type="button">返回上一题</button></section>
+<section id="breakScreen" class="screen" aria-label="休息一下"><button id="breakBackButton" class="top-back break-back" type="button">← 返回</button><div class="card start-card"><span class="star" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2c0 11-7 18-18 18 11 0 18 7 18 18 0-11 7-18 18-18C27 20 20 13 20 2Z" stroke="currentColor" stroke-width="1"/><path d="M6 7v6M3 10h6M34 29v6m-3-3h6" stroke="currentColor" stroke-width=".8"/></svg></span><h1 id="breakHeading"></h1><p id="breakText"></p><button id="continueButton" class="primary" type="button">继续</button></div></section>
+<section id="tieChoice" class="screen" aria-label="选择同分的类型"><button id="tieBackButton" class="top-back break-back" type="button">← 回到最后一题</button><div class="card"><span class="star" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2c0 11-7 18-18 18 11 0 18 7 18 18 0-11 7-18 18-18C27 20 20 13 20 2Z" stroke="currentColor" stroke-width="1"/><path d="M6 7v6M3 10h6M34 29v6m-3-3h6" stroke="currentColor" stroke-width=".8"/></svg></span><h1 id="tieHeading"></h1><p class="tie-intro">读一读说明，选出你觉得最接近自己的类型</p><div id="tieCards" class="choices"></div></div></section>
+<section id="result" class="screen" aria-label="诊断结果"><div class="card result-hero"><span class="star" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2c0 11-7 18-18 18 11 0 18 7 18 18 0-11 7-18 18-18C27 20 20 13 20 2Z" stroke="currentColor" stroke-width="1"/><path d="M6 7v6M3 10h6M34 29v6m-3-3h6" stroke="currentColor" stroke-width=".8"/></svg></span><div class="en-label" aria-hidden="true">Your Type</div><div>你是</div><h1 id="typeName"></h1><p id="typeCatch" class="catch"></p></div><div class="card result-section"><div class="en-label" aria-hidden="true">Character</div><h2>这一类型的特点</h2><div id="typeDetail"></div><p class="more-note">参考九型人格（Enneagram）与适合职业的书籍，为课堂改写成了更好懂的说法。想一想哪些地方符合、哪些不符合，回答AI的问题时会很有帮助</p></div><div class="card result-section"><div class="en-label" aria-hidden="true">Your Balance</div><h2>9种类型的分布</h2><div id="radarChart"></div><p class="score-note">分数是你选择该类型答案的次数。最后12题重新比较的4种类型回答次数更多，所以分数也会更高</p></div><div class="card result-section" id="anotherSide"><div class="en-label" aria-hidden="true">Another Side</div><h2>你的另一面</h2><p id="anotherText"></p><p id="anotherCatch" class="another-catch"></p><button id="switchButton" class="another-link" type="button"></button></div><div class="card result-section"><div class="en-label" aria-hidden="true">Values</div><h2>你重视的价值观</h2><div id="values" class="chips"></div></div><div class="card result-section"><div class="en-label" aria-hidden="true">Scene</div><h2>适合你的工作场景</h2><div class="scene"><b>如果是机场地勤</b><p id="gs"></p></div><div class="scene"><b>如果是酒店</b><p id="hotel"></p></div></div><div class="card result-section"><div class="en-label" aria-hidden="true">More Jobs</div><h2>其他适合的工作</h2><div id="moreJobs"></div><p class="more-note">这里只是部分例子。也可以问问ChatGPT</p></div><div class="card result-section"><div class="en-label" aria-hidden="true">Next Step</div><h2>今后要培养的地方</h2><p id="grow"></p></div><div class="card result-section"><div class="en-label" aria-hidden="true">Message for AI</div><h2>发给AI的话①</h2><p class="more-note">贴到ChatGPT里发送后，AI会一题一题地向你提问</p><div id="aiMessage" class="message" role="textbox" aria-readonly="true" tabindex="0"></div><button id="copyButton" class="primary copy" type="button">复制</button></div><div class="card result-section"><div class="en-label" aria-hidden="true">Message for AI 2</div><h2>发给AI的话②</h2><p class="more-note">诊断卡片出来后，在同一个对话里接着发送。请把最后两个［ ］改写成你自己的内容</p><div id="aiMessage2" class="message" role="textbox" aria-readonly="true" tabindex="0"></div><button id="copyButton2" class="primary copy" type="button">复制</button></div><div class="card result-section"><div class="en-label" aria-hidden="true">Message for AI 3</div><h2>发给AI的话③（附加）</h2><p class="more-note">适合想把卡片做成图片的人。先截图上面“9种类型的分布”的图表，在出卡片的那个对话里点“＋”添加图片，再发送这段话。请改写［ ］里的内容</p><div id="aiMessage3" class="message" role="textbox" aria-readonly="true" tabindex="0"></div><button id="copyButton3" class="primary copy" type="button">复制</button></div><button id="resetButton" class="reset" type="button">从头再做一次</button><p class="note">这个诊断参考了把性格分成9种类型的九型人格（Enneagram）理论，是为课堂制作的题目。你的回答只保存在这部手机里，不会发送到任何地方。每种类型都没有好坏之分。准不准，都请轻松享受。最后由你自己来决定。</p></section></main>
+<script>
+// お仕事タイプ診断の中身。
+// 2択48問＝9タイプの組み合わせ36通りを1回ずつ比べ（36問）、点数の高い4タイプの組み合わせ6通りを、あと2回ずつ比べ直す（12問）。
+// 選んだ方のタイプに1点。2タイプが1位で同点なら直接対決、最初の36問の点数、タイプ番号の順で決める。3タイプ以上の同点は、説明を読んで本人が選ぶ。
+// 質問の文は108問の中から使う。
+// 質問・タイプ名・説明文はすべて授業用に自作。冊子の質問文・説明文は使っていない。
+// 元の質問は3周（各周で36通りを1回ずつ）に並べている。
+
+const QUESTIONS = [
+  { a: { text: "比起感受，更想用事实和道理来思考", type: 5 }, b: { text: "比起道理，更重视感受和感觉", type: 4 } },
+  { a: { text: "常常是为了得到别人的认可而努力", type: 3 }, b: { text: "常常是为了让别人开心而努力", type: 2 } },
+  { a: { text: "不懂的事，会去问懂的人来确认", type: 6 }, b: { text: "不懂的事，会自己查资料来确认", type: 5 } },
+  { a: { text: "与其争吵，不如让步", type: 9 }, b: { text: "不能让的事，就算争吵也要守住", type: 8 } },
+  { a: { text: "比起往高处冲，更想选稳妥的路", type: 6 }, b: { text: "比起稳妥的路，更想选能往高处冲的路", type: 3 } },
+  { a: { text: "比起照顾别人，更常和对方一起悠闲地待着", type: 9 }, b: { text: "比起在一旁默默守护，常常忍不住去照顾别人", type: 2 } },
+  { a: { text: "对于将来，觉得总会有办法的", type: 7 }, b: { text: "对于将来，想好好做准备", type: 6 } },
+  { a: { text: "大家犹豫不决时，由我来拍板、带动大家", type: 8 }, b: { text: "行动之前，先用脑子想清楚", type: 5 } },
+  { a: { text: "做作业时，抓住得分重点，高效完成", type: 3 }, b: { text: "做作业时，就算和评分无关，细节也要做得准确", type: 1 } },
+  { a: { text: "休息日想在家悠闲地度过", type: 9 }, b: { text: "休息日想出门去哪里玩", type: 7 } },
+  { a: { text: "照可信赖的前辈说的去做，会觉得安心", type: 6 }, b: { text: "照自己认为正确的方法去做，会觉得安心", type: 1 } },
+  { a: { text: "觉得只要自己玩得开心，周围的人也会开心", type: 7 }, b: { text: "看到周围的人开心，自己也会高兴", type: 2 } },
+  { a: { text: "就算有担心的事，也想像平常一样平静地过", type: 9 }, b: { text: "有担心的事时，会想很多并做好准备", type: 6 } },
+  { a: { text: "别人拜托的事，想按规定的方法正确完成", type: 1 }, b: { text: "别人拜托的事，想多花点心思让对方开心", type: 2 } },
+  { a: { text: "不显眼也没关系，能平静地过就好", type: 9 }, b: { text: "比起平静地过，更想做出显眼的成绩", type: 3 } },
+  { a: { text: "很重视对自己的感受保持诚实", type: 4 }, b: { text: "很重视遵守规则和约定", type: 1 } },
+  { a: { text: "比起被人依靠，一个人专心做事更轻松", type: 5 }, b: { text: "比起一个人专心做事，被人依靠更让我开心", type: 2 } },
+  { a: { text: "有了什么感受，马上就会表现在行动上", type: 8 }, b: { text: "有了什么感受，会在心里放一阵子", type: 4 } },
+  { a: { text: "听别人说话时，会一边点头一边从容地听", type: 9 }, b: { text: "听别人说话时，会一边想有没有道理一边听", type: 5 } },
+  { a: { text: "遇到讨厌的事，会想些开心的事把它忘掉", type: 7 }, b: { text: "遇到讨厌的事，会慢慢体会那份心情", type: 4 } },
+  { a: { text: "比起站到人前，更喜欢在幕后调查和思考", type: 5 }, b: { text: "比起在幕后思考，更喜欢站到人前展示成果", type: 3 } },
+  { a: { text: "有开心的事在等着，做事也会更有效率", type: 7 }, b: { text: "不先把该做的事做完，就玩不尽兴", type: 1 } },
+  { a: { text: "不管对方是谁，都毫不客气地用同样的态度碰撞", type: 8 }, b: { text: "很擅长根据对方和场合，改变自己的表现方式", type: 3 } },
+  { a: { text: "在确定对方值得信任之前，会谨慎地相处", type: 6 }, b: { text: "和人很快就能熟起来，还会想照顾对方", type: 2 } },
+  { a: { text: "对无法接受的事，不管对方是谁都会反驳", type: 8 }, b: { text: "就算有无法接受的事，也会先压住怒气", type: 1 } },
+  { a: { text: "想到了，就想马上行动", type: 7 }, b: { text: "想到了，先要好好想一想", type: 5 } },
+  { a: { text: "小事可以一句“算了”就过去", type: 9 }, b: { text: "就算是小事，也会在意“想把它做好”", type: 1 } },
+  { a: { text: "对长辈或上级，该说的话也会说", type: 8 }, b: { text: "对长辈或上级，会先努力让对方信任自己", type: 6 } },
+  { a: { text: "开始做某件事之前，想先充分调查、弄懂", type: 5 }, b: { text: "开始做某件事之后，想先按正确的步骤推进", type: 1 } },
+  { a: { text: "真正懂我的人，有几个就够了", type: 4 }, b: { text: "想和各种各样的人好好相处，帮上很多人的忙", type: 2 } },
+  { a: { text: "决定要做，就坚持到最后", type: 8 }, b: { text: "试过觉得不好玩，就找别的路", type: 7 } },
+  { a: { text: "心情的起伏比较小", type: 9 }, b: { text: "心情的起伏比较大", type: 4 } },
+  { a: { text: "想做的事太多，没法只选一个", type: 7 }, b: { text: "想定下一个目标，专心朝它努力", type: 3 } },
+  { a: { text: "和大家一样，就不会出错，让我安心", type: 6 }, b: { text: "和大家一样，总觉得不够满足", type: 4 } },
+  { a: { text: "伙伴遇到讨厌的事，我会站出来保护", type: 8 }, b: { text: "伙伴有困难时，我会默默在身边支持", type: 2 } },
+  { a: { text: "想坚持和别人不一样、属于自己的做法", type: 4 }, b: { text: "只要做法行得通，和别人一样也无所谓", type: 3 } },
+  { a: { text: "被人说“谢谢”，最让我有干劲", type: 2 }, b: { text: "做出自己满意的成果，最让我有干劲", type: 1 } },
+  { a: { text: "一直在寻找只有自己才有的东西", type: 4 }, b: { text: "一直在寻找可以相信、可以追随的东西", type: 6 } },
+  { a: { text: "比起带领别人，更想自己成为榜样", type: 1 }, b: { text: "比起当榜样，更想站在最前面带领大家", type: 8 } },
+  { a: { text: "希望别人了解我的个性", type: 4 }, b: { text: "想自然地融入周围", type: 9 } },
+  { a: { text: "休息日被朋友拜托，会改变计划去帮忙", type: 2 }, b: { text: "休息日想用自己想做的事把计划排满", type: 7 } },
+  { a: { text: "就算没心情，为了结果也能切换状态", type: 3 }, b: { text: "没心情的时候，很难开始动手", type: 4 } },
+  { a: { text: "要信任一个人，需要一点时间", type: 6 }, b: { text: "对别人，比较快就能接纳", type: 9 } },
+  { a: { text: "擅长体贴别人的心情，给人打气", type: 2 }, b: { text: "擅长把人心情的细微变化，用语言或作品表达出来", type: 4 } },
+  { a: { text: "快要吵起来的气氛，会用玩笑让它变轻松", type: 7 }, b: { text: "就算快要吵起来，该说的话也会正面说出来", type: 8 } },
+  { a: { text: "有时会在意对方是不是喜欢自己", type: 2 }, b: { text: "有时会在意能不能和对方不起冲突", type: 9 } },
+  { a: { text: "容易觉得自己和别人都“还能做得更好”", type: 1 }, b: { text: "容易担心将来会不会发生什么坏事", type: 6 } },
+  { a: { text: "把待办清单一项项完成，很有快感", type: 3 }, b: { text: "不想着急，想按自己的节奏慢慢来", type: 9 } },
+  { a: { text: "内心容易被别人的话深深触动", type: 4 }, b: { text: "不管别人说什么，都会照自己的想法坚持到底", type: 8 } },
+  { a: { text: "感到自己被需要时，会觉得安心", type: 2 }, b: { text: "规则和约定清楚明确时，会觉得安心", type: 6 } },
+  { a: { text: "房间希望整整齐齐，东西都在固定的位置", type: 1 }, b: { text: "房间比起整齐，能让人放松更重要", type: 9 } },
+  { a: { text: "和人想保持适当的距离", type: 5 }, b: { text: "和人想用真心话互相碰撞", type: 8 } },
+  { a: { text: "比起开不开心，更看能不能带来成果来做选择", type: 3 }, b: { text: "比起有没有用，更看开不开心来做选择", type: 7 } },
+  { a: { text: "只要对对方有帮助，难开口的话也会斟酌用词说出来", type: 2 }, b: { text: "不擅长拐弯抹角，会直接说清楚", type: 8 } },
+  { a: { text: "和很多人一起热热闹闹的，容易累", type: 5 }, b: { text: "和很多人一起热热闹闹的，会更有精神", type: 7 } },
+  { a: { text: "为了赢，会巧妙地安排步骤", type: 3 }, b: { text: "为了赢，会正面迎战", type: 8 } },
+  { a: { text: "很快就能察觉对方想要什么", type: 2 }, b: { text: "很快就想知道事物背后的原理", type: 5 } },
+  { a: { text: "和可信赖的伙伴在一起，能安心行动", type: 6 }, b: { text: "喜欢和新认识的人去新的地方", type: 7 } },
+  { a: { text: "比起感受，常常根据什么是对的来判断", type: 1 }, b: { text: "比起对错，常常根据自己的感受来判断", type: 4 } },
+  { a: { text: "在小组里，常常是照顾大家的人", type: 2 }, b: { text: "在小组里，常常负责统筹或发表", type: 3 } },
+  { a: { text: "自己的时间被打扰，会有点烦躁", type: 5 }, b: { text: "自己的时间被打扰，也能觉得“算了”", type: 9 } },
+  { a: { text: "想靠自己的力量拿第一", type: 3 }, b: { text: "想和伙伴一起，作为团队发挥力量", type: 6 } },
+  { a: { text: "想用喜欢的音乐和衣服来表达自己", type: 4 }, b: { text: "喜欢的东西，想彻底研究、变得很懂", type: 5 } },
+  { a: { text: "计划想按定好的来进行", type: 1 }, b: { text: "计划如果有更好玩的事，就想改", type: 7 } },
+  { a: { text: "自己充分调查后再决定，心里比较轻松", type: 5 }, b: { text: "大家一起确认后再决定，比较安心", type: 6 } },
+  { a: { text: "与其敷衍了事，宁可多花时间重做", type: 1 }, b: { text: "比起追求完美，在期限内拿出结果更重要", type: 3 } },
+  { a: { text: "一生气，就会明显表现在脸上和话里", type: 8 }, b: { text: "就算生气，如果会破坏气氛就算了", type: 9 } },
+  { a: { text: "看到做事马虎的人，容易生气", type: 1 }, b: { text: "看到不经思考就说话的人，会想保持距离", type: 5 } },
+  { a: { text: "想珍惜一段深深留在心里的经历", type: 4 }, b: { text: "想享受各种各样、很多的经历", type: 7 } },
+  { a: { text: "重要的事，会反复确认后再决定", type: 6 }, b: { text: "越是重要的事，越是自己果断决定", type: 8 } },
+  { a: { text: "喜欢不断制定新的计划", type: 7 }, b: { text: "喜欢一如既往的日子一直继续", type: 9 } },
+  { a: { text: "为了尽快出结果，边做边改", type: 3 }, b: { text: "充分弄懂之后，才开始行动", type: 5 } },
+  { a: { text: "比起自己的希望，常常先听大家的希望", type: 9 }, b: { text: "比起大家的希望，常常提出自己觉得好玩的方案", type: 7 } },
+  { a: { text: "自己的事，不想被别人插嘴", type: 8 }, b: { text: "自己的事，想根据对不对、有没有错来决定", type: 1 } },
+  { a: { text: "只要能自由行动，不被评价也没关系", type: 7 }, b: { text: "只要能得到评价，少一些自由也能努力", type: 3 } },
+  { a: { text: "到第一次去的地方，先确认规则和注意事项", type: 6 }, b: { text: "遇到第一次见面的人，会主动搭话、照顾对方", type: 2 } },
+  { a: { text: "适合由自己来主持场面", type: 8 }, b: { text: "适合打造属于自己的世界", type: 4 } },
+  { a: { text: "不太喜欢和别人竞争", type: 9 }, b: { text: "和别人竞争，会更有干劲", type: 3 } },
+  { a: { text: "就算失败，也能很快切换成“下一个”", type: 7 }, b: { text: "失败后，会一直去想到底哪里没做好", type: 1 } },
+  { a: { text: "比起依靠别人，更想靠自己的力量解决", type: 8 }, b: { text: "被别人依靠、能帮上忙，让我很开心", type: 2 } },
+  { a: { text: "常被人说开朗、很会带气氛", type: 7 }, b: { text: "常被人说感性很独特", type: 4 } },
+  { a: { text: "发现错误，就忍不住想改正", type: 1 }, b: { text: "看到有困难的人，就忍不住想上前搭话", type: 2 } },
+  { a: { text: "就算心情有波动，也会退一步冷静地看", type: 5 }, b: { text: "心情有波动时，会完全沉浸在那份情绪里", type: 4 } },
+  { a: { text: "就算发生纠纷，也会等着“过一阵子就好了”", type: 9 }, b: { text: "发生纠纷时，会想怎么做才安全", type: 6 } },
+  { a: { text: "自己决定的事，就算被反对也会坚持", type: 8 }, b: { text: "反对的人一多，就把策略换到行得通的方向", type: 3 } },
+  { a: { text: "朋友情绪低落时，会带他去好玩的地方打起精神", type: 7 }, b: { text: "朋友情绪低落时，会陪在身边照顾他", type: 2 } },
+  { a: { text: "比起成功，更想做打心底认同的事", type: 4 }, b: { text: "比起认同，更想先做出看得见的结果", type: 3 } },
+  { a: { text: "广而浅，各种事情都想试试", type: 7 }, b: { text: "窄而深，把一件事钻研到极致", type: 5 } },
+  { a: { text: "意见快要冲突时，常常是我去配合", type: 9 }, b: { text: "就算意见冲突，对的就是对的，我想说出来", type: 1 } },
+  { a: { text: "比起别人怎么看我，自己有没有弄懂更重要", type: 5 }, b: { text: "别人怎么看我，我还挺在意的", type: 3 } },
+  { a: { text: "不服输，对手越强越来劲", type: 8 }, b: { text: "一有好玩的事，马上就想扑上去", type: 7 } },
+  { a: { text: "新的事情，会先听听周围的意见再决定", type: 6 }, b: { text: "新的事情，看自己是否觉得正确来决定", type: 1 } },
+  { a: { text: "比较容易配合别人的意见", type: 9 }, b: { text: "就算认同别人的意见，也不会放弃自己的感受", type: 4 } },
+  { a: { text: "常常在意别人怎么看自己", type: 3 }, b: { text: "常常在意自己的言行是否得体正确", type: 1 } },
+  { a: { text: "想自己当领导，保护大家", type: 8 }, b: { text: "想在可信赖的领导手下，支持大家", type: 6 } },
+  { a: { text: "不太和别人说自己的事", type: 5 }, b: { text: "会认真听对方的事，并且记在心里", type: 2 } },
+  { a: { text: "犹豫的时候，会找信得过的人商量", type: 6 }, b: { text: "犹豫的时候，会倾听自己内心的声音", type: 4 } },
+  { a: { text: "忙的时候，比起别人的事，先顾自己的目标", type: 3 }, b: { text: "就算很忙，被人拜托了还是会答应下来", type: 2 } },
+  { a: { text: "不喜欢被规则束缚", type: 7 }, b: { text: "有规则反而更好行动", type: 6 } },
+  { a: { text: "情绪低落时，想一个人沉浸在自己的心情里", type: 4 }, b: { text: "情绪低落时，会靠帮助别人来恢复精神", type: 2 } },
+  { a: { text: "会先想好不顺利时该怎么办", type: 6 }, b: { text: "会先想象事情顺利、被大家认可的自己", type: 3 } },
+  { a: { text: "不太想被打乱自己的节奏", type: 9 }, b: { text: "就算打乱自己的节奏，也想为别人行动", type: 2 } },
+  { a: { text: "想用自己的力量带动周围", type: 8 }, b: { text: "想用自己的知识帮到周围的人", type: 5 } },
+  { a: { text: "和别人一样，总觉得不自在", type: 4 }, b: { text: "不按规则来，总觉得不自在", type: 1 } },
+  { a: { text: "不安的时候，想和谁待在一起", type: 6 }, b: { text: "不安的时候，想一个人整理思绪", type: 5 } },
+  { a: { text: "比起站在别人之上，更想和大家并肩", type: 9 }, b: { text: "比起和大家并肩，更想站在前面带领大家", type: 8 } },
+  { a: { text: "没有一个人思考的时间，就会觉得累", type: 5 }, b: { text: "该做的事没做完，心里就不踏实", type: 1 } },
+  { a: { text: "和谁都能相处得还不错", type: 9 }, b: { text: "比起和很多人在一起，更想一个人深入研究感兴趣的事", type: 5 } },
+];
+
+const TYPES = {
+  1: { name: "严谨品质型", ja: "きっちり品質タイプ", short: "严谨", catch: "做事正确、细致用心的人",
+       values: ["正确", "细致", "诚实"],
+       gs: "办理登机手续时，逐一准确确认护照和行李的规定，守住准时出发的场景",
+       hotel: "把客房和餐厅的准备做到每个细节，无论客人何时到来都以同样的品质迎接的场景",
+       grow: "别对自己和别人太严格，留出“做到这里就OK”的余裕",
+       more: [{ field: "守护规则和品质的工作", eg: "会计・品质管理・行政事务" }, { field: "成为别人榜样的工作", eg: "培训负责人・教学类工作" }, { field: "改进工作方法的工作", eg: "安全管理・业务流程改进" }] },
+  2: { name: "贴心支援型", ja: "気配りサポートタイプ", short: "贴心", catch: "帮上别人的忙，就是最大动力的人",
+       values: ["体贴", "感谢", "人与人的联系"],
+       gs: "主动和独自旅行的老人、小朋友打招呼，用心让他们安心走到登机口的场景",
+       hotel: "察觉到客人“有点为难”的时刻，在对方开口之前就伸出援手的场景",
+       grow: "不只为别人着想，也把自己希望别人为你做的事说出来",
+       more: [{ field: "支持和照顾他人的工作", eg: "护理・照护・保育" }, { field: "倾听别人烦恼的工作", eg: "职业咨询・人事・心理咨询师" }, { field: "贴近客人的接待服务", eg: "婚礼・旅行社柜台" }] },
+  3: { name: "目标达成型", ja: "目標達成タイプ", short: "目标达成", catch: "定下目标、拿出结果的人",
+       values: ["目标", "成长", "结果"],
+       gs: "在拥挤的柜台快速准确地办理手续，缩短客人等待时间的场景",
+       hotel: "朝着客人满意度、预订数量等看得见的目标，和团队一起想办法的场景",
+       grow: "不只看结果，也认可过程中努力的自己和伙伴",
+       more: [{ field: "追求目标和数字的工作", eg: "销售・零售・企划" }, { field: "在人前传达信息的工作", eg: "公关宣传・活动主持" }, { field: "带领团队拿出结果的工作", eg: "店长・项目负责人" }] },
+  4: { name: "感性创作型", ja: "感性クリエイタータイプ", short: "感性", catch: "用自己的风格打动人心的人",
+       values: ["做自己", "感性", "真实"],
+       gs: "体贴即将出发的客人的心情，送上一句让人难忘的话的场景",
+       hotel: "为庆祝纪念日的客人，构思只属于他们的惊喜和布置的场景",
+       grow: "即使是心情起伏的日子，也能坚持固定流程的小方法",
+       more: [{ field: "用感性表达的工作", eg: "设计・摄影・婚礼现场布置" }, { field: "为每个人量身打造的工作", eg: "婚礼策划师・礼宾员" }, { field: "贴近人心的工作", eg: "美容・心理咨询师" }] },
+  5: { name: "沉稳探究型", ja: "じっくり探究タイプ", short: "探究", catch: "先好好调查、思考，再行动的人",
+       values: ["求知", "思考", "自己的节奏"],
+       gs: "航班延误或取消时，冷静整理情况，向客人清楚说明的场景",
+       hotel: "深入了解酒店内和周边的观光信息，详细回答客人问题的场景",
+       grow: "即使想法还没完全整理好，也试着一点点和周围的人分享",
+       more: [{ field: "调查分析的工作", eg: "调研・数据分析・研究" }, { field: "深耕专业知识的工作", eg: "口译・旅行企划・IT系统" }, { field: "完善机制的工作", eg: "预订管理・航班运行计划" }] },
+  6: { name: "团队安心型", ja: "チーム安心タイプ", short: "安心", catch: "做好准备，和伙伴一起创造安心的人",
+       values: ["安心", "信赖", "团队合作"],
+       gs: "遵守安检和手续的规定，团队互相提醒，支持航班安全出发的场景",
+       hotel: "和前辈、同事保持联络，提前做好准备、不让问题发生的场景",
+       grow: "担心过头的时候，相信自己“已经准备得够充分了”",
+       more: [{ field: "守护安全与安心的工作", eg: "安检・航班运行管理・防灾" }, { field: "支持团队的工作", eg: "总务・事务局・副组长" }, { field: "按规定稳妥推进的工作", eg: "公务员・银行・办事窗口" }] },
+  7: { name: "快乐企划型", ja: "わくわく企画タイプ", short: "快乐", catch: "发现乐趣，让周围变得明亮的人",
+       values: ["快乐", "新体验", "自由"],
+       gs: "每天遇见不同的客人和目的地，让机场的气氛变得明快的场景",
+       hotel: "开心地介绍推荐的观光景点和活动，让旅途更令人期待的场景",
+       grow: "开心的事做完后，不起眼的工作也坚持做到最后",
+       more: [{ field: "策划新体验的工作", eg: "旅行和活动策划" }, { field: "让人开心的工作", eg: "主题乐园・导游" }, { field: "每天在不同现场活动的工作", eg: "空乘・社交媒体运营・公关宣传" }] },
+  8: { name: "可靠领袖型", ja: "頼れるリーダータイプ", short: "领袖", catch: "站在最前面，开辟道路的人",
+       values: ["自己做决定", "强大", "保护他人"],
+       gs: "发生突发状况时，迅速判断并招呼周围的人，保护客人的场景",
+       hotel: "在大型宴会和活动现场，带领团队推进工作的场景",
+       grow: "和强大同样重要的，是先接住别人意见的温柔",
+       more: [{ field: "主持现场的工作", eg: "店长・宴会负责人・现场监督" }, { field: "通过谈判开辟道路的工作", eg: "销售・创业" }, { field: "保护他人的工作", eg: "安保・急救・问题处理负责人" }] },
+  9: { name: "温和协调型", ja: "おだやか調整タイプ", short: "温和", catch: "与周围和谐相处，让气氛变柔和的人",
+       values: ["温和", "和谐", "包容"],
+       gs: "冷静地倾听焦躁的客人说话，缓和现场气氛的场景",
+       hotel: "在大堂和休息厅，为每位客人营造悠闲放松时光的场景",
+       grow: "不只配合大家，也说出自己“想这样做”的想法",
+       more: [{ field: "在人与人之间协调沟通的工作", eg: "前台接待・协调员・呼叫中心" }, { field: "营造放松氛围的工作", eg: "休息厅・水疗・日式旅馆" }, { field: "长期陪伴他人的工作", eg: "照护・图书馆・行政事务" }] },
+};
+
+// タイプの特徴（エニアグラムの適職の冊子を読み、授業用に自分の言葉で書きなおしたもの。冊子の文は写していない）
+// model＝成長のときにお手本になるタイプ（エニアグラムの図の矢印の向き 1→7→5→8→2→4→1、3→6→9→3）
+const DETAILS = {
+  1: { strong: ["把细节都准确地做好", "决定的事，能踏踏实实地坚持", "对谁都公平、细心"],
+       habit: "会在意小错误，对自己和别人都容易变得严格",
+       power: "做法和规则清楚明确，被交付高品质工作的时候",
+       hard: "方针变来变去，或是没好好确认就匆忙决定的场面",
+       voice: "这里，应该还能做得更好",
+       model: [7, "轻松自在"] },
+  2: { strong: ["马上发现别人遇到的困难", "发现对方的优点，并帮他成长", "成为团队的得力助手"],
+       habit: "太为别人着想，容易把自己的事往后放",
+       power: "能直接从眼前的人那里听到“谢谢”、和人距离很近的工作",
+       hard: "一整天一个人、不和任何人说话地持续工作的场面",
+       voice: "那个人，是不是遇到什么困难了",
+       model: [4, "也关注自己的心情"] },
+  3: { strong: ["定好目标，有条理地推进", "情况变了也能马上切换", "激发伙伴的干劲"],
+       habit: "急于出结果，容易顾不上周围人的感受",
+       power: "目标明确，努力能以看得见的形式被认可的时候",
+       hard: "要好几个月才能出结果、看不到终点的工作",
+       voice: "怎样才能做得更好？",
+       model: [6, "认真对待每一件事"] },
+  4: { strong: ["能察觉别人心情的细微变化", "有分辨美的东西、真东西的眼光", "能把感受到的东西变成作品表达出来"],
+       habit: "心情起伏大，容易和别人比较而失落",
+       power: "被交付能发挥自己创意、打心底觉得有意义的工作",
+       hard: "所有人用同一种做法、谁来做都一样的工作",
+       voice: "希望有人懂我的独特之处",
+       model: [1, "踏实积累的能力"] },
+  5: { strong: ["看透事物的原理和真正的原因", "把感兴趣的领域研究到底", "不慌不忙，能冷静地判断"],
+       habit: "容易想太多而迟迟不行动，或和人保持太远的距离",
+       power: "有一个人思考的时间，自己的知识能派上用场的时候",
+       hard: "忙得团团转没空休息，一直要和人说话的场面",
+       voice: "为什么会这样呢？",
+       model: [8, "在想清楚之前，先迈出一步的勇气"] },
+  6: { strong: ["交给自己的事，会负责做到最后", "提前为可能的麻烦做好准备", "珍惜伙伴，把团队凝聚起来"],
+       habit: "容易担心过头，连还没发生的坏事都想个不停",
+       power: "角色和规则明确，身边有可信赖的前辈和伙伴的时候",
+       hard: "还没准备好，就被要求当场马上决定的场面",
+       voice: "是不是漏掉了什么？",
+       model: [9, "“总会有办法”的豁达"] },
+  7: { strong: ["凡事都积极看待", "想到就马上行动", "用点子让气氛变得明快"],
+       habit: "容易被新鲜事吸引，开始的事常常半途而废",
+       power: "每天都有不同的相遇和变化，可以自由出点子的时候",
+       hard: "每天重复同样的事、变化很少的工作",
+       voice: "接下来，玩点什么好呢",
+       model: [5, "专注于一件事并深入钻研的能力"] },
+  8: { strong: ["自己做决定，马上行动", "面对困难的事也正面迎战", "保护伙伴，被周围的人依靠"],
+       habit: "自己觉得很平常，对方却容易感到很强势",
+       power: "被放手交给自己，能按自己的判断推进的时候",
+       hard: "每一步都要得到许可才能往下做的工作",
+       voice: "这时候退缩就输了",
+       model: [2, "温柔地对待别人"] },
+  9: { strong: ["认真倾听并接纳对方的话", "能理解不同立场的人的心情", "沉稳冷静，让周围的人安心"],
+       habit: "为了避免冲突，容易不说出自己的意见、一拖再拖",
+       power: "重视人与人之间联系的、安稳的职场",
+       hard: "一直被期限追着、不断被要求马上做决定的场面",
+       voice: "顺其自然，没问题的",
+       model: [3, "主动行动的力量"] },
+};
+
+// 結果画面の「AIに送る文」。{...} を表示中のタイプの中身で置き換える。
+// {second} は「もう一つの一面」に出ているタイプ名（3タイプ以上の同点では、ほかの同点タイプ名を「・」でつなぐ）。
+// {more} は more の field を「／」でつないだもの。{jaName} は日本語のタイプ名（カードは日本語で出す）。
+const AI_MESSAGE_TEMPLATE =
+`我做了一个“工作类型诊断”，共48道二选一题，参考的是把性格分成9种类型的九型人格（Enneagram）理论。
+我的结果是“{name}”（日语名称：{jaName}，相当于九型人格的第{num}型“{ennea}”）。这一类型是“{catch}”，重视的价值观是“{values}”。另外，还出现了“{second}”这一面。
+我想通过我自己的经历，确认这个类型是否真的适合我。请你当一个认真听我说话的倾听者。
+
+【使用的语言】
+・请全程用中文和我对话、向我提问。
+・不过，最后的诊断卡片请用日语写（因为我要在日本找工作），并在下面附上中文翻译。
+
+【提问的方式】
+・一次只问1个问题，总共最多5个。
+・第1个问题，请问我有没有和我的价值观（{values}）相关的经历。
+・我会用词语或短句回答。请用“为什么？”“具体来说呢？”“后来怎么样了？”来深入追问。
+・如果我回答“不知道”，请给我3个回答的例子。
+・提问之前，请不要夸奖或总结我的回答。
+・请不要使用九型人格的专业术语，用简单易懂的话来提问。
+
+【问完5个问题后】
+请完全按照下面的格式，用日语输出卡片。不要改变标题的用词、顺序和符号。不要使用表格、粗体和表情符号。
+
+お仕事タイプ診断カード
+■タイプ名：{jaName}
+■似合う仕事の場面
+　グランドスタッフなら：（1句，日语40字以内）
+　ホテルなら：（1句，日语40字以内）
+■そう思う理由：（用1句写我重视的东西，日语40字以内）
+■根拠の体験：（只用我回答过的内容，最多2句。尽量保留我原话的意思，翻译成自然的日语）
+■これから伸ばすこと：（1句，日语30字以内）
+
+・“根拠の体験”里，不要写我没有说过的内容。
+・参考：这一类型适合的工作场景是“{gs}”“{hotel}”，今后要培养的是“{grow}”。请结合我的话，改写成日语。
+
+卡片的正下方，请按下面的格式（日语）列出另外3个可能适合我的工作。诊断中举的例子是“{more}”。
+■ほかに向いていそうな仕事
+・仕事の名前：理由（私の話から1行）
+
+最后，在日语卡片和3个工作的下面，附上全部内容的中文翻译（中文翻译里的类型名称写“{name}”）。
+除了卡片、3个工作和中文翻译以外，什么都不要写。`;
+const AI_MESSAGE_2 =
+`请根据这张诊断卡片，帮我写一篇我想做的工作的志望理由（志望動機），用日语写300字。
+・请按下面的顺序写：
+　①结论：想在这份工作中做的事（似合う仕事の場面）
+　②理由：为什么这么想（そう思う理由）
+　③具体例子：成为契机的经历（根拠の体験）
+　④结论：入职后怎样发挥、怎样成长（これから伸ばすこと）
+・只使用下面写的1个经历。
+・不要添加我没说过的内容。信息不够的地方，请写“要確認”。
+・日语请用です・ます体，长度为日语300字。
+・在日语版的下面，附上中文翻译。
+・和我对话时请用中文。
+想做的工作：［机场地勤（グランドスタッフ）／酒店（ホテル）］
+使用的经历：［从卡片的“根拠の体験”中选1个］`;
+const AI_MESSAGE_3 =
+`请把这张卡片做成一张竖版的卡片图片。
+・最上方：类型名称（日语名称和中文名称都写上）
+・中间：原样放入我附上的图片里的图表
+　（不要改变形状、分数和类型名称）
+・下方：“根拠の体験”里那个场景的插图
+・画中的我：［男性／女性］
+・图片上的文字，只写类型名称（日语和中文）和图表里的文字`;
+(() => {
+  const $ = id => document.getElementById(id);
+  const screens = ['start', 'question', 'breakScreen', 'tieChoice', 'result'];
+  const STORAGE_KEY = 'work-type-quiz-48';
+  const TOTAL = 48;
+  const answers = [];
+  let current = 0;
+  let topTies = [];
+  let primaryType = null;
+  let secondaryType = null;
+  let displayedType = null;
+  const copyTimers = {copyButton: null, copyButton2: null, copyButton3: null};
+  const LAST_KEY = 'work-type-quiz-48-last';
+  let choiceLocked = false;
+  let scores = Array(10).fill(0);
+  let savedType = null;
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({answers, current, selectedType: savedType})); } catch (_) { /* storage may be unavailable */ }
+  }
+  function clearSaved() { try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* storage may be unavailable */ } }
+  function roundOneScores() {
+    const result = Array(10).fill(0);
+    answers.slice(0, 36).forEach(type => { result[type] += 1; });
+    return result;
+  }
+  function questionSequence() {
+    if (answers.length < 36) return QUESTIONS.slice(0, 36);
+    const firstScores = roundOneScores();
+    const finalists = Array.from({length: 9}, (_, i) => i + 1)
+      .sort((a, b) => firstScores[b] - firstScores[a] || a - b).slice(0, 4)
+      .sort((a, b) => a - b);
+    const [f1, f2, f3, f4] = finalists;
+    const pairs = [[f1,f2], [f3,f4], [f1,f3], [f2,f4], [f1,f4], [f2,f3]];
+    const findPair = (round, a, b) => QUESTIONS.slice(round * 36, (round + 1) * 36)
+      .find(item => [item.a.type, item.b.type].includes(a) && [item.a.type, item.b.type].includes(b));
+    return [...QUESTIONS.slice(0, 36), ...[1, 2].flatMap(round => pairs.map(([a, b]) => findPair(round, a, b)))];
+  }
+  function load() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!data || !Array.isArray(data.answers) || !Number.isInteger(data.current) || data.current < 0 || data.current > TOTAL || data.answers.length !== data.current) return;
+      answers.push(...data.answers);
+      if (!answers.every((type, i) => { const item = questionSequence()[i]; return item && (type === item.a.type || type === item.b.type); })) { answers.length = 0; return; }
+      current = data.current;
+      savedType = Number.isInteger(data.selectedType) && data.selectedType >= 1 && data.selectedType <= 9 ? data.selectedType : null;
+      if (current === TOTAL) renderResult(savedType);
+      else { $('startButton').textContent = `从第${current + 1}题继续`; $('freshButton').hidden = false; }
+    } catch (_) { answers.length = 0; }
+  }
+  function show(id) {
+    screens.forEach(name => $(name).classList.toggle('active', name === id));
+    window.scrollTo(0, 0);
+  }
+  function renderQuestion() {
+    const item = questionSequence()[current];
+    $('progressText').textContent = `${current + 1} / ${TOTAL}`;
+    $('progressBar').setAttribute('aria-valuenow', String(current + 1));
+    $('progressFill').style.width = `${(current + 1) / TOTAL * 100}%`;
+    $('questionNumber').textContent = String(current + 1).padStart(3, '0');
+    $('optionA').classList.remove('selected');
+    $('optionB').classList.remove('selected');
+    $('optionA').textContent = item.a.text;
+    $('optionB').textContent = item.b.text;
+    $('backButton').hidden = current === 0;
+    $('topBackButton').hidden = current === 0;
+    show('question');
+  }
+  function choose(key) {
+    if (choiceLocked) return;
+    choiceLocked = true;
+    $(key === 'a' ? 'optionA' : 'optionB').classList.add('selected');
+    answers[current] = questionSequence()[current][key].type;
+    current += 1;
+    save();
+    setTimeout(() => {
+      choiceLocked = false;
+      if (current === 36) showBreak();
+      else if (current < TOTAL) renderQuestion();
+      else renderResult();
+    }, 400);
+  }
+  function showBreak() {
+    $('breakHeading').textContent = '36题完成了';
+    $('breakText').textContent = '还剩12题。接下来，会把得分最高的4种类型再比较一次。到这里的回答都已经保存好了';
+    show('breakScreen');
+  }
+  function scoreTypes() {
+    const scores = Array(10).fill(0);
+    answers.forEach(type => { scores[type] += 1; });
+    return scores;
+  }
+  function headToHead(a, b) {
+    let aChosen = 0, bChosen = 0;
+    questionSequence().forEach((question, i) => {
+      if (i >= answers.length || ![question.a.type, question.b.type].includes(a) || ![question.a.type, question.b.type].includes(b)) return;
+      if (answers[i] === a) aChosen++;
+      if (answers[i] === b) bChosen++;
+    });
+    if (aChosen !== bChosen) return aChosen > bChosen ? a : b;
+    const firstScores = roundOneScores();
+    return firstScores[a] !== firstScores[b] ? (firstScores[a] > firstScores[b] ? a : b) : Math.min(a, b);
+  }
+  function showTieChoice() {
+    $('tieHeading').innerHTML = `第1名有${topTies.length}种类型同分`;
+    $('tieCards').replaceChildren(...topTies.map(type => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'choice tie-card';
+      const name = document.createElement('span');
+      name.textContent = TYPES[type].name;
+      const catchLine = document.createElement('small');
+      catchLine.textContent = TYPES[type].catch;
+      card.appendChild(name);
+      card.appendChild(catchLine);
+      card.addEventListener('click', () => {
+        primaryType = type;
+        secondaryType = null;
+        savedType = type; save();
+        renderType(type);
+        show('result');
+      });
+      return card;
+    }));
+    show('tieChoice');
+  }
+  function messageFor(type) {
+    const info = TYPES[type];
+    const otherTypes = topTies.length >= 3 ? topTies.filter(other => other !== type) : [type === primaryType ? secondaryType : primaryType];
+    const ENNEA = ['', '改革者', '助人者', '成就者', '个人主义者', '探索者', '忠诚者', '热情者', '挑战者', '和平者'];
+    const fields = {second: otherTypes.map(other => `${TYPES[other].name}（类型${other}）`).join('・'), num: type, ennea: ENNEA[type], name: info.name, jaName: info.ja, catch: info.catch, values: info.values.join('・'), gs: info.gs, hotel: info.hotel, grow: info.grow, more: info.more.map(item => item.field).join('／')};
+    return AI_MESSAGE_TEMPLATE.replace(/\{(second|num|ennea|name|jaName|catch|values|gs|hotel|grow|more)\}/g, (_, key) => fields[key]);
+  }
+  function renderType(type) {
+    displayedType = type;
+    renderScores(type);
+    const info = TYPES[type];
+    $('typeName').textContent = info.name;
+    $('typeCatch').textContent = info.catch;
+    $('values').replaceChildren(...info.values.map(value => {
+      const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = value; return chip;
+    }));
+    $('gs').textContent = info.gs;
+    const detail = DETAILS[type];
+    const detailRows = [['长处', detail.strong], ['需要注意的习惯', detail.habit], ['最能发挥实力的时候', detail.power], ['容易感到吃力的场面', detail.hard], ['心里的口头禅', '“' + detail.voice + '”'], ['可以学习的榜样类型', TYPES[detail.model[0]].name + '的' + detail.model[1]]];
+    $('typeDetail').replaceChildren(...detailRows.map(([label, body]) => {
+      const row = document.createElement('div'); row.className = 'scene';
+      const heading = document.createElement('b'); heading.textContent = label; row.append(heading);
+      (Array.isArray(body) ? body.map(item => '・' + item) : [body]).forEach(text => {
+        const line = document.createElement('p'); line.textContent = text; row.append(line);
+      });
+      return row;
+    }));
+    $('hotel').textContent = info.hotel;
+    $('moreJobs').replaceChildren(...info.more.map(({field, eg}) => {
+      const row = document.createElement('div'); row.className = 'scene more-row';
+      const heading = document.createElement('div'); heading.className = 'more-field'; heading.textContent = field;
+      const example = document.createElement('p'); example.textContent = '例如：' + eg;
+      row.append(heading, example); return row;
+    }));
+    $('grow').textContent = info.grow;
+    $('aiMessage').textContent = messageFor(type);
+    $('aiMessage2').textContent = AI_MESSAGE_2;
+    $('aiMessage3').textContent = AI_MESSAGE_3;
+    const another = $('anotherText');
+    another.replaceChildren();
+    $('anotherCatch').hidden = topTies.length >= 3 || type !== primaryType;
+    if (topTies.length >= 3) {
+      another.textContent = '还有其他同分的类型。';
+      $('switchButton').textContent = '查看同分的类型 →';
+    } else if (type === primaryType) {
+      another.append('你也有');
+      const name = document.createElement('b'); name.textContent = TYPES[secondaryType].name;
+      another.append(name, '的一面。');
+      $('anotherCatch').textContent = TYPES[secondaryType].catch;
+      $('switchButton').textContent = '详细看看这一面 →';
+    } else {
+      another.append('现在显示的是你的另一面：');
+      const name = document.createElement('b'); name.textContent = TYPES[secondaryType].name;
+      another.append(name, '。');
+      $('switchButton').textContent = `← 回到第1名的${TYPES[primaryType].name}`;
+    }
+    clearTimeout(copyTimers.copyButton);
+    clearTimeout(copyTimers.copyButton2);
+    clearTimeout(copyTimers.copyButton3);
+    $('copyButton').textContent = '复制';
+    $('copyButton2').textContent = '复制';
+    $('copyButton3').textContent = '复制';
+  }
+  function renderScores(type) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const totals = scoreTypes(), MAX = 14;
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '-10 22 340 256');
+    svg.setAttribute('class', 'radar');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '9种类型的得分分布');
+    const point = (number, radius) => {
+      const angle = (number - 1) * Math.PI * 2 / 9 - Math.PI / 2;
+      return [160 + Math.cos(angle) * radius, 150 + Math.sin(angle) * radius];
+    };
+    const add = (tag, attrs, content) => {
+      const node = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+      if (content !== undefined) node.textContent = content;
+      svg.appendChild(node);
+      return node;
+    };
+    const points = radius => Array.from({length: 9}, (_, i) => point(i + 1, radius).join(',')).join(' ');
+    [0.25, 0.5, 0.75, 1].forEach(ratio => add('polygon', {points: points(ratio * 80), fill: 'none', stroke: '#e7e7e7', 'stroke-width': 1}));
+    for (let number = 1; number <= 9; number++) {
+      const [x, y] = point(number, 80);
+      add('line', {x1: 160, y1: 150, x2: x, y2: y, stroke: '#e7e7e7', 'stroke-width': 1});
+    }
+    add('polygon', {points: Array.from({length: 9}, (_, i) => point(i + 1, totals[i + 1] / MAX * 80).join(',')).join(' '), fill: '#eed2cd', 'fill-opacity': 0.55, stroke: '#c9a9a3', 'stroke-width': 1.5});
+    for (let number = 1; number <= 9; number++) {
+      const [x, y] = point(number, totals[number] / MAX * 80);
+      add('circle', {cx: x, cy: y, r: number === type ? 4 : 2.5, fill: number === type ? '#b98f88' : '#c9a9a3'});
+      const [axisX, axisY] = point(number, 96);
+      const side = axisX < 139 ? 'end' : axisX > 181 ? 'start' : 'middle';
+      const labelX = side === 'start' ? axisX - 4 : side === 'end' ? axisX + 4 : axisX;
+      add('text', {x: labelX, y: axisY + 4, 'text-anchor': side, 'font-size': 13, 'font-weight': number === type ? 700 : 400, fill: '#4c4948'}, `${TYPES[number].short} ${totals[number]}`);
+    }
+    $('radarChart').replaceChildren(svg);
+  }
+  function renderResult(selectedType = null) {
+    scores = scoreTypes();
+    const highest = Math.max(...scores.slice(1));
+    topTies = Array.from({length: 9}, (_, i) => i + 1).filter(type => scores[type] === highest);
+    if (topTies.length >= 3) {
+      if (!selectedType || !topTies.includes(selectedType)) {
+        primaryType = null; secondaryType = null; showTieChoice(); return;
+      }
+      primaryType = selectedType;
+      secondaryType = null;
+    } else if (topTies.length === 2) {
+      primaryType = headToHead(topTies[0], topTies[1]);
+      secondaryType = topTies.find(type => type !== primaryType);
+    } else {
+      primaryType = topTies[0];
+      const nextHighest = Math.max(...scores.slice(1).filter((_, i) => i + 1 !== primaryType));
+      const runnersUp = Array.from({length: 9}, (_, i) => i + 1).filter(type => scores[type] === nextHighest && type !== primaryType);
+      secondaryType = runnersUp.length === 2 ? headToHead(runnersUp[0], runnersUp[1]) : runnersUp[0];
+    }
+    savedType = primaryType; save();
+    renderType(primaryType);
+    show('result');
+  }
+  function fallbackCopy(value) {
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } finally { field.remove(); }
+    return copied;
+  }
+  async function copyMessage(fieldId, buttonId) {
+    const value = $(fieldId).textContent;
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(value); copied = true; } catch (_) { /* fallback below */ }
+    }
+    if (!copied) { try { copied = fallbackCopy(value); } catch (_) { copied = false; } }
+    if (copied) {
+      $(buttonId).textContent = '已复制';
+      clearTimeout(copyTimers[buttonId]);
+      copyTimers[buttonId] = setTimeout(() => { $(buttonId).textContent = '复制'; }, 3000);
+    } else {
+      const message = $(fieldId);
+      const range = document.createRange();
+      range.selectNodeContents(message);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      message.scrollIntoView({block: 'nearest'});
+      $(buttonId).textContent = '复制不成功时，请长按上面的文字，全部选中后复制';
+    }
+  }
+  $('startButton').addEventListener('click', renderQuestion);
+  $('freshButton').addEventListener('click', reset);
+  $('continueButton').addEventListener('click', renderQuestion);
+  $('optionA').addEventListener('click', () => choose('a'));
+  $('optionB').addEventListener('click', () => choose('b'));
+  function goBack() { if (!choiceLocked && current > 0) { current -= 1; answers.length = current; savedType = null; save(); renderQuestion(); } }
+  $('backButton').addEventListener('click', goBack);
+  $('topBackButton').addEventListener('click', goBack);
+  $('breakBackButton').addEventListener('click', goBack);
+  $('tieBackButton').addEventListener('click', goBack);
+  $('switchButton').addEventListener('click', () => {
+    if (topTies.length >= 3) showTieChoice();
+    else { renderType(displayedType === primaryType ? secondaryType : primaryType); window.scrollTo(0, 0); }
+  });
+  $('copyButton').addEventListener('click', () => copyMessage('aiMessage', 'copyButton'));
+  $('copyButton2').addEventListener('click', () => copyMessage('aiMessage2', 'copyButton2'));
+  $('copyButton3').addEventListener('click', () => copyMessage('aiMessage3', 'copyButton3'));
+  function readLast() {
+    try {
+      const data = JSON.parse(localStorage.getItem(LAST_KEY));
+      return data && Array.isArray(data.answers) && data.answers.length === TOTAL ? data : null;
+    } catch (_) { return null; }
+  }
+  function updateRestore() { $('restoreButton').hidden = !readLast(); }
+  function reset() {
+    if (current === TOTAL) { try { localStorage.setItem(LAST_KEY, JSON.stringify({answers: answers.slice(), selectedType: savedType})); } catch (_) { /* storage may be unavailable */ } }
+    ['copyButton', 'copyButton2', 'copyButton3'].forEach(id => { clearTimeout(copyTimers[id]); $(id).textContent = '复制'; });
+    clearSaved(); current = 0; answers.length = 0; topTies = []; primaryType = null; secondaryType = null; displayedType = null; savedType = null; $('startButton').textContent = '开始诊断'; $('freshButton').hidden = true; updateRestore(); show('start');
+  }
+  function restoreLast() {
+    const last = readLast();
+    if (!last) { updateRestore(); return; }
+    answers.length = 0; answers.push(...last.answers); current = TOTAL;
+    savedType = Number.isInteger(last.selectedType) ? last.selectedType : null;
+    $('startButton').textContent = '开始诊断'; $('freshButton').hidden = true;
+    save(); renderResult(savedType);
+  }
+  $('resetButton').addEventListener('click', reset);
+  $('restoreButton').addEventListener('click', restoreLast);
+  load();
+  updateRestore();
+})();
+</script></body></html>
