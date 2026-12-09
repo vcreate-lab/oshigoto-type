@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>授業の質問箱</title>
+<style>
+:root{color-scheme:light;--ink:#4c4948;--surface:#f5f0ef;--pink:#f3e8e6;--rose:#eed2cd;--accent:#c9a9a3;--line:#e7e7e7}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","PingFang SC","Hiragino Sans GB",sans-serif;line-height:1.8;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:28px 20px 48px}
+.eyebrow{display:flex;align-items:center;gap:14px;justify-content:center;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-size:11px;letter-spacing:.2em;margin-bottom:22px}
+.eyebrow::before,.eyebrow::after{content:"";height:1px;width:40px;background:var(--accent)}
+.lang{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
+.lang button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 16px;font-size:13px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--rose);border-color:var(--rose)}
+.card{background:var(--surface);border-radius:4px;padding:28px 24px}
+h1{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:500;font-size:26px;text-align:center;margin:0 0 6px}
+.sub{text-align:center;font-size:12px;letter-spacing:.15em;color:#8a8584;font-family:"Shippori Mincho",serif;margin:0 0 18px}
+.note{font-size:14px;margin:0 0 18px}
+textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:4px;padding:14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.count{text-align:right;font-size:12px;color:#8a8584;margin:4px 0 14px}
+.send{width:100%;border:0;border-radius:4px;background:var(--rose);color:var(--ink);font:inherit;font-size:16px;padding:16px;cursor:pointer}
+.send:disabled{opacity:.5;cursor:default}
+.msg{margin-top:16px;font-size:14px;text-align:center;min-height:1.8em}
+.again{display:block;margin:12px auto 0;background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px;font:inherit;font-size:14px;cursor:pointer}
+.foot{font-size:12px;color:#8a8584;margin-top:20px}
+</style></head>
+<body><main>
+<div class="eyebrow" aria-hidden="true">QUESTION BOX</div>
+<div class="lang" role="group" aria-label="言語 / 语言"><button type="button" data-lang="ja" aria-pressed="true">日本語</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+<div class="card">
+  <h1 data-t="title"></h1>
+  <p class="sub">ANONYMOUS</p>
+  <p class="note" data-t="note"></p>
+  <form id="form">
+    <label for="q" class="note" style="display:block;margin-bottom:6px;font-weight:600" data-t="label"></label>
+    <textarea id="q" maxlength="1000" required></textarea>
+    <div class="count"><span id="n">0</span> / 1000</div>
+    <button class="send" id="send" type="submit" data-t="send"></button>
+  </form>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <button class="again" id="again" type="button" hidden data-t="again"></button>
+</div>
+<p class="foot" data-t="foot"></p>
+</main>
+<script>
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfst5sYz5dZOEN1E3dxBbkVCq-dRKaH2mZks4cibgYTkNY7FA/formResponse';
+const ENTRY = 'entry.1426167485';
+const T = {
+  ja: {title:'授業の質問箱', note:'名前は書かなくて大丈夫です。誰が送ったかは分かりません。今日の授業のこと、AIのこと、就職のこと、何でもどうぞ。', label:'質問をどうぞ', send:'送る →', sending:'送っています…', done:'送りました。ありがとうございます。', empty:'質問を書いてから送ってください。', fail:'送れませんでした。通信を確かめて、もう一度押してください。', again:'もう1つ質問を送る', foot:'送った内容は講師だけが見ます。名前・メールアドレスは送られません。'},
+  zh: {title:'课堂提问箱', note:'不用写名字，不会知道是谁发送的。关于今天的课程、AI、求职，什么问题都可以。', label:'请写下你的问题', send:'发送 →', sending:'正在发送…', done:'已发送，谢谢！', empty:'请先写下问题再发送。', fail:'发送失败。请检查网络后再试一次。', again:'再发一个问题', foot:'发送的内容只有老师能看到。不会发送名字和邮箱地址。'}
+};
+let lang = 'ja';
+const $ = id => document.getElementById(id);
+function apply() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'ja';
+  document.title = T[lang].title;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T[lang][el.dataset.t]; });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; $('msg').textContent = ''; apply(); }));
+$('q').addEventListener('input', () => { $('n').textContent = $('q').value.length; });
+let sending = false;
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (sending) return;
+  const text = $('q').value.trim();
+  if (!text) { $('msg').textContent = T[lang].empty; return; }
+  sending = true; $('send').disabled = true; $('msg').textContent = T[lang].sending;
+  try {
+    await fetch(FORM_URL, {method: 'POST', mode: 'no-cors', body: new URLSearchParams({[ENTRY]: text})});
+    $('q').value = ''; $('n').textContent = '0';
+    $('form').hidden = true; $('again').hidden = false;
+    $('msg').textContent = T[lang].done;
+  } catch (_) {
+    $('msg').textContent = T[lang].fail;
+  } finally {
+    sending = false; $('send').disabled = false;
+  }
+});
+$('again').addEventListener('click', () => { $('form').hidden = false; $('again').hidden = true; $('msg').textContent = ''; $('q').focus(); });
+if (/^zh/i.test(navigator.language || '')) lang = 'zh';
+apply();
+</script>
+</body></html>
