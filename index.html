@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>お仕事タイプ診断</title>
+<style>
+:root{color-scheme:light;--ink:#4c4948;--surface:#f5f0ef;--pink:#f3e8e6;--rose:#eed2cd;--accent:#c9a9a3;--line:#e7e7e7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{min-width:320px}
+body{margin:0;min-height:100vh;background:#ffffff;color:var(--ink);font:16px/1.8 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-feature-settings:normal}
+button{font:inherit;color:inherit;cursor:pointer;font-feature-settings:normal}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.app{width:min(100%,480px);margin:auto;padding:calc(40px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+h1,h2,p,.choice,.tie-card small{word-break:auto-phrase;line-break:strict}.screen{display:none}.screen.active{display:block}
+.brand{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 40px;color:var(--ink);font:500 13px/1.4 "EB Garamond","Cormorant Garamond",Georgia,serif;letter-spacing:.1em;text-align:center}
+.brand:before,.brand:after{content:"";height:1px;width:34px;background:var(--rose)}
+.card{background:var(--surface);padding:24px;border:0;border-radius:0}
+.start-card{text-align:center;padding:40px 24px}
+.start-card h1,.question-card h1,#tieHeading,.result-hero h1,.result-section h2{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;font-weight:500;letter-spacing:.04em}
+.start-card h1{font-size:32px;line-height:1.5;margin:16px 0 24px}
+.start-card p{margin:0 0 40px}
+.star{display:block;width:34px;height:34px;margin:0 auto;color:var(--accent)}
+.star svg{width:100%;height:100%}
+.en-label,.eyebrow{font:500 15px/1.5 "EB Garamond","Cormorant Garamond",Georgia,serif;letter-spacing:.09em;color:var(--ink)}
+.primary{display:block;width:100%;min-height:56px;padding:12px 20px;border:0;border-radius:6px;background:var(--rose);text-align:center;font-weight:500}
+.primary:after{content:"→";margin-left:16px;font-size:18px;vertical-align:-1px}
+.primary:active{background:var(--pink)}
+.note{font-size:12px;line-height:1.8;color:var(--ink);opacity:.8;margin:24px 0 0}
+.progress-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}
+.progress-row strong{font:500 19px/1.4 "EB Garamond","Cormorant Garamond",Georgia,serif;letter-spacing:.08em;white-space:nowrap}
+.top-back{min-height:40px;padding:6px 12px;border:1px solid #e7e7e7;border-radius:4px;background:#fff;font-size:13px;white-space:nowrap}
+.break-back{margin:0 0 16px}
+.progress-track{height:2px;background:var(--line);overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.question-card{margin-top:40px}
+.question-card h1{font-size:21px;line-height:1.65;margin:16px 0 32px}
+.question-hint{font-size:13px;margin:-22px 0 28px}.choices{display:grid;gap:16px}
+.choice{display:block;width:100%;min-height:72px;padding:16px;text-align:left;background:#ffffff;border:1px solid var(--line);border-radius:4px;line-height:1.7}
+.choice:hover,.choice:active,.choice.selected{background:var(--surface);border-color:var(--rose)}
+.tie-card span{display:block;font:500 22px/1.5 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;letter-spacing:.04em}
+.tie-card small{display:block;font-size:15px;font-weight:400;margin-top:8px}
+.tie-intro{margin:16px 0 24px}
+#tieHeading{font-size:23px;line-height:1.55;margin:24px 0 0}
+.back,.secondary,.reset{display:block;min-height:44px;padding:8px 0;border:0;border-radius:0;background:transparent;text-align:left;text-decoration:none}
+.back:hover,.secondary:hover,.reset:hover{text-decoration:underline;text-underline-offset:5px}
+.back{margin-top:24px}.back:before{content:"←";margin-right:12px}
+.secondary:after,.reset:after{content:"→";margin-left:12px}
+.result-hero{text-align:center;padding:48px 24px 44px;background:var(--surface);position:relative}.result-hero:before{content:"";position:absolute;inset:10px;border:1px solid var(--rose);pointer-events:none}.result-hero .star{width:48px;height:48px}.result-hero h1{position:relative;display:inline-block;padding:0 4px}.result-hero h1:after{content:"";display:block;width:48px;height:1px;background:var(--accent);margin:12px auto 0}
+.result-hero .en-label{margin:16px 0 8px}
+.result-hero h1{font-size:clamp(22px,6.4vw,30px);line-height:1.4;margin:8px 0 16px;text-wrap:balance;word-break:auto-phrase}.catch{text-wrap:balance;word-break:auto-phrase}
+.catch{font-size:17px;margin:0}
+.result-section{margin-top:24px;background:#ffffff;border:1px solid var(--line)}
+.result-section .en-label{margin:0 0 4px}
+.result-section h2{font-size:22px;line-height:1.5;margin:0 0 20px}
+.radar{display:block;width:100%;height:auto}.result-section .score-note{font-size:12px;margin-top:20px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:4px;background:var(--pink);font-size:15px}
+.scene+.scene{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.scene b{font-weight:500}
+.scene p,.result-section p{margin:5px 0 0}
+.more-field{font:500 17px/1.7 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;letter-spacing:.04em}
+.more-row p{font-size:15px}
+.more-note{font-size:13px;color:var(--ink);opacity:.8;margin-top:20px!important}
+.another-catch{font-size:15px;opacity:.8;line-height:1.7;text-wrap:balance;word-break:auto-phrase}#anotherText,.result-section h2{text-wrap:balance;word-break:auto-phrase}#anotherText b{white-space:nowrap}
+.another-link{display:block;min-height:44px;margin-top:16px;padding:8px 0;border:0;background:transparent;text-align:left;font-size:15px}
+.another-link:hover{text-decoration:underline;text-underline-offset:5px}
+.message{user-select:text;-webkit-user-select:text;width:100%;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#ffffff;border:1px solid var(--line);border-radius:4px;padding:16px;line-height:1.8;font-size:16px}
+.copy{margin-top:24px}
+.reset{margin:24px auto 0;text-align:center}
+@media(max-width:375px){.app{padding-left:16px;padding-right:16px}.card{padding-left:20px;padding-right:20px}.start-card h1{font-size:30px}}
+</style></head><body><main class="app"><div class="brand" aria-hidden="true">WORK TYPE DIAGNOSIS</div>
+<section id="start" class="screen active" aria-label="診断の開始"><div class="card start-card"><span class="star" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2c0 11-7 18-18 18 11 0 18 7 18 18 0-11 7-18 18-18C27 20 20 13 20 2Z" stroke="currentColor" stroke-width="1"/><path d="M6 7v6M3 10h6M34 29v6m-3-3h6" stroke="currentColor" stroke-width=".8"/></svg></span><div class="en-label" aria-hidden="true">Work Type Check</div><h1>お仕事タイプ診断</h1><p>48の質問に答えると、<br>あなたに似合う働き方の<br>タイプが分かります（約7分）</p><button id="startButton" class="primary" type="button">診断をはじめる</button><button id="freshButton" class="reset" type="button" hidden>はじめから</button><button id="restoreButton" class="reset" type="button" hidden>前の結果に戻る</button></div><p class="note">この診断は、性格を9つのタイプに分けるエニアグラムという考え方を参考に、授業用に作った質問です。答えはこのスマホの中だけに保存され、どこにも送られません。どのタイプにも優劣はありません。当たる・当たらないも楽しんでください。決めるのはあなたです。</p></section>
+<section id="question" class="screen" aria-label="質問"><div class="progress-row"><button id="topBackButton" class="top-back" type="button" hidden>← 戻る</button><strong id="progressText"></strong></div><div class="progress-track" role="progressbar" aria-label="回答の進み具合" aria-valuemin="0" aria-valuemax="48" aria-valuenow="0" id="progressBar"><div class="progress-fill" id="progressFill"></div></div><div class="card question-card"><div class="eyebrow" aria-hidden="true">Question <span id="questionNumber"></span> / 048</div><h1 id="questionText">どちらかといえば、<br>今の自分に近いのは？</h1><p class="question-hint">迷ったら、直感で選んでください</p><div class="choices"><button id="optionA" class="choice" type="button"></button><button id="optionB" class="choice" type="button"></button></div></div><button id="backButton" class="back" type="button">ひとつ戻る</button></section>
+<section id="breakScreen" class="screen" aria-label="ひと休み"><button id="breakBackButton" class="top-back break-back" type="button">← 戻る</button><div class="card start-card"><span class="star" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2c0 11-7 18-18 18 11 0 18 7 18 18 0-11 7-18 18-18C27 20 20 13 20 2Z" stroke="currentColor" stroke-width="1"/><path d="M6 7v6M3 10h6M34 29v6m-3-3h6" stroke="currentColor" stroke-width=".8"/></svg></span><h1 id="breakHeading"></h1><p id="breakText"></p><button id="continueButton" class="primary" type="button">つづける</button></div></section>
+<section id="tieChoice" class="screen" aria-label="同点のタイプを選ぶ"><button id="tieBackButton" class="top-back break-back" type="button">← 最後の質問に戻る</button><div class="card"><span class="star" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2c0 11-7 18-18 18 11 0 18 7 18 18 0-11 7-18 18-18C27 20 20 13 20 2Z" stroke="currentColor" stroke-width="1"/><path d="M6 7v6M3 10h6M34 29v6m-3-3h6" stroke="currentColor" stroke-width=".8"/></svg></span><h1 id="tieHeading"></h1><p class="tie-intro">説明を読んで、自分に近いと思うタイプを選んでください</p><div id="tieCards" class="choices"></div></div></section>
+<section id="result" class="screen" aria-label="診断結果"><div class="card result-hero"><span class="star" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2c0 11-7 18-18 18 11 0 18 7 18 18 0-11 7-18 18-18C27 20 20 13 20 2Z" stroke="currentColor" stroke-width="1"/><path d="M6 7v6M3 10h6M34 29v6m-3-3h6" stroke="currentColor" stroke-width=".8"/></svg></span><div class="en-label" aria-hidden="true">Your Type</div><div>あなたは</div><h1 id="typeName"></h1><p id="typeCatch" class="catch"></p></div><div class="card result-section"><div class="en-label" aria-hidden="true">Character</div><h2>このタイプの特徴</h2><div id="typeDetail"></div><p class="more-note">エニアグラムの適職の本をもとに、授業用にやさしく書きなおしました。当てはまる所・当てはまらない所を考えておくと、AIの質問に答えるときのヒントになります</p></div><div class="card result-section"><div class="en-label" aria-hidden="true">Your Balance</div><h2>9タイプのバランス</h2><div id="radarChart"></div><p class="score-note">点数は、そのタイプの答えを選んだ数です。最後の12問でくらべ直した4タイプは、答える回数が多いので、点数も高くなります</p></div><div class="card result-section" id="anotherSide"><div class="en-label" aria-hidden="true">Another Side</div><h2>あなたの、もう一つの一面</h2><p id="anotherText"></p><p id="anotherCatch" class="another-catch"></p><button id="switchButton" class="another-link" type="button"></button></div><div class="card result-section"><div class="en-label" aria-hidden="true">Values</div><h2>大切にしている価値観</h2><div id="values" class="chips"></div></div><div class="card result-section"><div class="en-label" aria-hidden="true">Scene</div><h2>似合う仕事の場面</h2><div class="scene"><b>グランドスタッフなら</b><p id="gs"></p></div><div class="scene"><b>ホテルなら</b><p id="hotel"></p></div></div><div class="card result-section"><div class="en-label" aria-hidden="true">More Jobs</div><h2>ほかに向いている仕事</h2><div id="moreJobs"></div><p class="more-note">仕事の例は一部です。ChatGPTにも聞いてみよう</p></div><div class="card result-section"><div class="en-label" aria-hidden="true">Next Step</div><h2>これから伸ばすこと</h2><p id="grow"></p></div><div class="card result-section"><div class="en-label" aria-hidden="true">Message for AI</div><h2>AIに送る文①</h2><p class="more-note">ChatGPTに貼って送ると、AIが1問ずつ質問してきます</p><div id="aiMessage" class="message" role="textbox" aria-readonly="true" tabindex="0"></div><button id="copyButton" class="primary copy" type="button">コピーする</button></div><div class="card result-section"><div class="en-label" aria-hidden="true">Message for AI 2</div><h2>AIに送る文②</h2><p class="more-note">診断カードが出たら、同じチャットに続けて送ります。最後の［ ］の2つを書きかえてください</p><div id="aiMessage2" class="message" role="textbox" aria-readonly="true" tabindex="0"></div><button id="copyButton2" class="primary copy" type="button">コピーする</button></div><div class="card result-section"><div class="en-label" aria-hidden="true">Message for AI 3</div><h2>AIに送る文③（おまけ）</h2><p class="more-note">カードを画像にしたい人向けです。上の「9タイプのバランス」のグラフをスクショして、カードが出たチャットで「＋」から添付し、この文を送ります。［ ］を書きかえてください</p><div id="aiMessage3" class="message" role="textbox" aria-readonly="true" tabindex="0"></div><button id="copyButton3" class="primary copy" type="button">コピーする</button></div><button id="resetButton" class="reset" type="button">最初からやり直す</button><p class="note">この診断は、性格を9つのタイプに分けるエニアグラムという考え方を参考に、授業用に作った質問です。答えはこのスマホの中だけに保存され、どこにも送られません。どのタイプにも優劣はありません。当たる・当たらないも楽しんでください。決めるのはあなたです。</p></section></main>
+<script>
+// お仕事タイプ診断の中身。
+// 2択48問＝9タイプの組み合わせ36通りを1回ずつ比べ（36問）、点数の高い4タイプの組み合わせ6通りを、あと2回ずつ比べ直す（12問）。
+// 選んだ方のタイプに1点。2タイプが1位で同点なら直接対決、最初の36問の点数、タイプ番号の順で決める。3タイプ以上の同点は、説明を読んで本人が選ぶ。
+// 質問の文は108問の中から使う。
+// 質問・タイプ名・説明文はすべて授業用に自作。冊子の質問文・説明文は使っていない。
+// 元の質問は3周（各周で36通りを1回ずつ）に並べている。
+
+const QUESTIONS = [
+  { a: { text: "気持ちより、事実や理屈で考えたい", type: 5 }, b: { text: "理屈より、気持ちや感覚を大切にしたい", type: 4 } },
+  { a: { text: "人に認められるために、がんばることが多い", type: 3 }, b: { text: "人に喜んでもらうために、がんばることが多い", type: 2 } },
+  { a: { text: "分からないことは、詳しい人に聞いて確かめる", type: 6 }, b: { text: "分からないことは、自分で調べて確かめる", type: 5 } },
+  { a: { text: "争うくらいなら、ゆずるほうがいい", type: 9 }, b: { text: "ゆずれないことは、争ってでも守る", type: 8 } },
+  { a: { text: "上をめざすより、確実な道を選びたい", type: 6 }, b: { text: "確実な道より、上をめざせる道を選びたい", type: 3 } },
+  { a: { text: "人の世話を焼くより、相手とのんびり同じ空気で過ごすことが多い", type: 9 }, b: { text: "そっと見守るより、つい世話を焼いてしまうことが多い", type: 2 } },
+  { a: { text: "先のことは、なんとかなると思っている", type: 7 }, b: { text: "先のことは、しっかり備えておきたい", type: 6 } },
+  { a: { text: "迷う場面では、自分が決めて場を動かす", type: 8 }, b: { text: "動くより先に、頭で考える", type: 5 } },
+  { a: { text: "課題は、評価されるポイントを押さえて効率よく仕上げる", type: 3 }, b: { text: "課題は、評価に関係なくても細かい所まで正確に仕上げる", type: 1 } },
+  { a: { text: "休みの日は、家でのんびり過ごしたい", type: 9 }, b: { text: "休みの日は、どこかへ出かけたい", type: 7 } },
+  { a: { text: "信頼できる先輩の言うとおりに進めると安心する", type: 6 }, b: { text: "自分が正しいと思うやり方で進めると安心する", type: 1 } },
+  { a: { text: "自分が楽しんでいると、まわりも楽しくなると思う", type: 7 }, b: { text: "まわりが喜んでいると、自分もうれしくなる", type: 2 } },
+  { a: { text: "心配ごとがあっても、いつもどおりおだやかに過ごそうとする", type: 9 }, b: { text: "心配ごとがあると、いろいろ考えて備える", type: 6 } },
+  { a: { text: "頼まれごとは、決められたやり方で正しくこなしたい", type: 1 }, b: { text: "頼まれごとは、相手が喜ぶようにひと工夫したい", type: 2 } },
+  { a: { text: "目立たなくても、おだやかに過ごせればいい", type: 9 }, b: { text: "おだやかに過ごすより、目立つ成果を出したい", type: 3 } },
+  { a: { text: "自分の気持ちに正直でいることを大切にしている", type: 4 }, b: { text: "決まりや約束を守ることを大切にしている", type: 1 } },
+  { a: { text: "人に頼られるより、一人で集中できるほうが楽だ", type: 5 }, b: { text: "一人で集中するより、人に頼られるほうがうれしい", type: 2 } },
+  { a: { text: "感じたことは、すぐ行動に出る", type: 8 }, b: { text: "感じたことは、しばらく胸の中で温める", type: 4 } },
+  { a: { text: "人の話は、うなずきながらゆったり聞く", type: 9 }, b: { text: "人の話は、筋が通っているか考えながら聞く", type: 5 } },
+  { a: { text: "いやなことがあっても、楽しいことを考えて忘れる", type: 7 }, b: { text: "いやなことがあると、その気持ちをじっくり味わう", type: 4 } },
+  { a: { text: "人前に出るより、裏で調べたり考えたりするほうが好き", type: 5 }, b: { text: "裏で考えるより、人前に出て成果を見せるほうが好き", type: 3 } },
+  { a: { text: "楽しいことが待っていると、作業もはかどる", type: 7 }, b: { text: "やるべきことを終えてからでないと、楽しめない", type: 1 } },
+  { a: { text: "相手がだれでも、遠慮せず同じ態度でぶつかる", type: 8 }, b: { text: "相手や場に合わせて見せ方を変えるのは、得意だ", type: 3 } },
+  { a: { text: "信頼できる人だと分かるまでは、慎重に付き合う", type: 6 }, b: { text: "人とはすぐに打ち解けて、世話を焼きたくなる", type: 2 } },
+  { a: { text: "納得できないことには、相手がだれでも言い返す", type: 8 }, b: { text: "納得できないことがあっても、まずは怒りをおさえる", type: 1 } },
+  { a: { text: "思いついたら、すぐ行動したい", type: 7 }, b: { text: "思いついたら、まずよく考えたい", type: 5 } },
+  { a: { text: "多少のことは「まあいいか」と流せる", type: 9 }, b: { text: "多少のことでも「ちゃんとしたい」と気になる", type: 1 } },
+  { a: { text: "目上の人にも、言うべきことは言う", type: 8 }, b: { text: "目上の人には、まず信頼されるように動く", type: 6 } },
+  { a: { text: "何かを始める前に、まず十分に調べて理解したい", type: 5 }, b: { text: "何かを始めたら、まず正しい手順どおりに進めたい", type: 1 } },
+  { a: { text: "自分のことを本当に分かってくれる人が、少しいればいい", type: 4 }, b: { text: "いろんな人と仲良くして、たくさんの人の役に立ちたい", type: 2 } },
+  { a: { text: "やると決めたら、最後まで押し切る", type: 8 }, b: { text: "やってみて楽しくなければ、別の道を探す", type: 7 } },
+  { a: { text: "気持ちの浮き沈みは、少ないほうだ", type: 9 }, b: { text: "気持ちの浮き沈みは、大きいほうだ", type: 4 } },
+  { a: { text: "やりたいことが多すぎて、一つにしぼれない", type: 7 }, b: { text: "目標を一つ決めて、そこに集中したい", type: 3 } },
+  { a: { text: "みんなと同じなら、まちがいがなくて安心する", type: 6 }, b: { text: "みんなと同じだと、物足りない", type: 4 } },
+  { a: { text: "仲間がいやな目にあったら、自分が前に出て守る", type: 8 }, b: { text: "仲間が困っていたら、そっとそばで支える", type: 2 } },
+  { a: { text: "人とちがう、自分らしいやり方にこだわりたい", type: 4 }, b: { text: "うまくいくやり方なら、人と同じでもかまわない", type: 3 } },
+  { a: { text: "「ありがとう」と言われると、いちばん元気が出る", type: 2 }, b: { text: "自分で納得のいく出来になると、いちばん元気が出る", type: 1 } },
+  { a: { text: "自分にしかない何かを、ずっと探している", type: 4 }, b: { text: "信じてついていける何かを、ずっと探している", type: 6 } },
+  { a: { text: "人を引っぱるより、自分がお手本になりたい", type: 1 }, b: { text: "お手本になるより、先頭に立って人を引っぱりたい", type: 8 } },
+  { a: { text: "自分の個性を分かってほしい", type: 4 }, b: { text: "まわりと自然になじんでいたい", type: 9 } },
+  { a: { text: "休みの日に友だちに頼まれたら、予定を変えて手伝う", type: 2 }, b: { text: "休みの日は、自分のやりたいことで予定をいっぱいにしたい", type: 7 } },
+  { a: { text: "気分が乗らなくても、結果のために切り替えられる", type: 3 }, b: { text: "気分が乗らないと、なかなか手がつかない", type: 4 } },
+  { a: { text: "人を信じるまでには、少し時間がかかる", type: 6 }, b: { text: "人のことは、わりとすぐに受け入れる", type: 9 } },
+  { a: { text: "人の気持ちに寄り添って、元気づけるのが得意", type: 2 }, b: { text: "人の気持ちの細かい動きを、言葉や表現にするのが得意", type: 4 } },
+  { a: { text: "ケンカになりそうな空気は、冗談で明るく変える", type: 7 }, b: { text: "ケンカになりそうでも、言うべきことは正面から言う", type: 8 } },
+  { a: { text: "相手に好かれているかが、気になることがある", type: 2 }, b: { text: "相手ともめずにいられるかが、気になることがある", type: 9 } },
+  { a: { text: "自分にも人にも、もっと良くできるはずと思いがち", type: 1 }, b: { text: "何か悪いことが起きないかと、先のことを心配しがち", type: 6 } },
+  { a: { text: "やることリストを、どんどん片付けるのが快感", type: 3 }, b: { text: "急がずに、自分のペースでゆっくり進めたい", type: 9 } },
+  { a: { text: "人の言葉に、心が深くゆさぶられやすい", type: 4 }, b: { text: "人に何を言われても、自分の思うとおりに押し通すほうだ", type: 8 } },
+  { a: { text: "自分が必要とされていると感じると、安心する", type: 2 }, b: { text: "決まりや約束がはっきりしていると、安心する", type: 6 } },
+  { a: { text: "部屋は、決めた場所にきちんと片付いていてほしい", type: 1 }, b: { text: "部屋は、きっちりより、ほっとできることが大事", type: 9 } },
+  { a: { text: "人とは、ほどよい距離をとっていたい", type: 5 }, b: { text: "人とは、本音でぶつかり合いたい", type: 8 } },
+  { a: { text: "楽しいかどうかより、成果につながるかどうかで選ぶ", type: 3 }, b: { text: "役に立つかどうかより、楽しいかどうかで選ぶ", type: 7 } },
+  { a: { text: "相手の役に立つなら、言いにくいことも言葉を選んで伝える", type: 2 }, b: { text: "遠回しに言うのは苦手で、はっきり伝える", type: 8 } },
+  { a: { text: "大勢でにぎやかに過ごすと、疲れやすい", type: 5 }, b: { text: "大勢でにぎやかに過ごすと、元気が出る", type: 7 } },
+  { a: { text: "勝つためには、上手に段取りを組む", type: 3 }, b: { text: "勝つためには、正面からぶつかっていく", type: 8 } },
+  { a: { text: "相手が何を求めているか、すぐに気づくほうだ", type: 2 }, b: { text: "物事のしくみがどうなっているか、すぐに知りたくなるほうだ", type: 5 } },
+  { a: { text: "信頼できる仲間と一緒だと、安心して動ける", type: 6 }, b: { text: "新しい人と、新しい場所に行くのが好き", type: 7 } },
+  { a: { text: "気持ちより、何が正しいかで判断することが多い", type: 1 }, b: { text: "正しさより、自分がどう感じるかで判断することが多い", type: 4 } },
+  { a: { text: "グループでは、みんなの世話役になることが多い", type: 2 }, b: { text: "グループでは、まとめ役や発表役になることが多い", type: 3 } },
+  { a: { text: "自分の時間をじゃまされると、少しイライラする", type: 5 }, b: { text: "自分の時間をじゃまされても、まあいいかと思える", type: 9 } },
+  { a: { text: "自分の力で、いちばんをとりたい", type: 3 }, b: { text: "仲間と一緒に、チームで力を出したい", type: 6 } },
+  { a: { text: "好きな音楽や服で、自分を表現したい", type: 4 }, b: { text: "好きなことは、とことん調べて詳しくなりたい", type: 5 } },
+  { a: { text: "予定は、決めたとおりに進めたい", type: 1 }, b: { text: "予定は、もっと楽しそうなことがあれば変えたい", type: 7 } },
+  { a: { text: "自分で十分に調べてから決めるほうが、気が楽だ", type: 5 }, b: { text: "みんなで確かめ合って決めるほうが、安心できる", type: 6 } },
+  { a: { text: "手を抜くくらいなら、時間がかかってもやり直したい", type: 1 }, b: { text: "完ぺきを目指すより、期限内に結果を出すほうが大事だ", type: 3 } },
+  { a: { text: "怒ると、それがはっきり顔や言葉に出る", type: 8 }, b: { text: "怒りを感じても、場の空気がこわれるくらいなら流す", type: 9 } },
+  { a: { text: "いい加減な人を見ると、腹が立ちやすい", type: 1 }, b: { text: "よく考えずに話す人を見ると、距離をおきたくなる", type: 5 } },
+  { a: { text: "深く心に残る体験を、一つ大切にしたい", type: 4 }, b: { text: "いろいろな体験を、たくさん楽しみたい", type: 7 } },
+  { a: { text: "大事なことは、何度も確かめてから決める", type: 6 }, b: { text: "大事なことほど、自分ですぱっと決める", type: 8 } },
+  { a: { text: "次々に新しい計画を立てるのが好き", type: 7 }, b: { text: "いつもどおりの毎日が続くのが好き", type: 9 } },
+  { a: { text: "早く結果を出すために、走りながら直す", type: 3 }, b: { text: "十分に分かってから、動き出す", type: 5 } },
+  { a: { text: "自分の希望より、みんなの希望を聞くことが多い", type: 9 }, b: { text: "みんなの希望より、自分の楽しそうな案を出すことが多い", type: 7 } },
+  { a: { text: "自分のことは、人に口出しされたくない", type: 8 }, b: { text: "自分のことは、正しいかどうか・まちがいがないかで決めたい", type: 1 } },
+  { a: { text: "自由に動けるなら、評価されなくてもいい", type: 7 }, b: { text: "評価されるなら、自由が少なくてもがんばれる", type: 3 } },
+  { a: { text: "初めての場所では、まず決まりや注意点を確かめる", type: 6 }, b: { text: "初めて会う人には、こちらから話しかけて気を配る", type: 2 } },
+  { a: { text: "自分で場を仕切るのが向いている", type: 8 }, b: { text: "自分の世界をつくり込むのが向いている", type: 4 } },
+  { a: { text: "人と競うのは、あまり好きではない", type: 9 }, b: { text: "人と競うと、やる気が出る", type: 3 } },
+  { a: { text: "失敗しても「次いこう」と切り替えが早い", type: 7 }, b: { text: "失敗すると、どこが悪かったかを考え続けてしまう", type: 1 } },
+  { a: { text: "人に頼るより、自分の力で何とかしたい", type: 8 }, b: { text: "人に頼られて、力になれるのがうれしい", type: 2 } },
+  { a: { text: "明るくてノリがいい、と言われることが多い", type: 7 }, b: { text: "感性が独特、と言われることが多い", type: 4 } },
+  { a: { text: "まちがいを見つけると、つい直したくなる", type: 1 }, b: { text: "困っている人を見つけると、つい声をかけたくなる", type: 2 } },
+  { a: { text: "気持ちが動いても、少し離れて冷静に見ている", type: 5 }, b: { text: "気持ちが動くと、その気持ちにどっぷりひたる", type: 4 } },
+  { a: { text: "もめごとが起きても、「そのうちおさまる」と待つ", type: 9 }, b: { text: "もめごとが起きたら、どう動けば安全かを考える", type: 6 } },
+  { a: { text: "自分が決めたことは、反対されても押し通す", type: 8 }, b: { text: "反対が多ければ、うまくいく方向に作戦を変える", type: 3 } },
+  { a: { text: "落ちこんだ友だちは、楽しい所へ連れ出して元気づける", type: 7 }, b: { text: "落ちこんだ友だちには、そばにいて世話を焼く", type: 2 } },
+  { a: { text: "成功するより、心から納得できることがしたい", type: 4 }, b: { text: "納得するより、まず目に見える結果を出したい", type: 3 } },
+  { a: { text: "広く浅く、いろんなことに手を出す", type: 7 }, b: { text: "せまく深く、一つのことをきわめる", type: 5 } },
+  { a: { text: "意見がぶつかりそうなときは、自分が合わせることが多い", type: 9 }, b: { text: "意見がぶつかっても、正しいことは正しいと言いたい", type: 1 } },
+  { a: { text: "人にどう思われるかより、自分が理解できているかが大事", type: 5 }, b: { text: "人にどう思われるかは、けっこう気になる", type: 3 } },
+  { a: { text: "負けずぎらいで、強い相手ほど燃える", type: 8 }, b: { text: "面白そうなことがあると、すぐ飛びつきたくなる", type: 7 } },
+  { a: { text: "新しいことは、まわりの意見を聞いてから決める", type: 6 }, b: { text: "新しいことは、自分が正しいと思えるかどうかで決める", type: 1 } },
+  { a: { text: "人の意見に、わりとすぐ合わせられる", type: 9 }, b: { text: "人の意見に共感しても、自分の感じ方は手放さない", type: 4 } },
+  { a: { text: "人からどう見られているかを、よく気にする", type: 3 }, b: { text: "自分が正しくふるまえているかを、よく気にする", type: 1 } },
+  { a: { text: "自分がリーダーになって、みんなを守りたい", type: 8 }, b: { text: "信頼できるリーダーのもとで、みんなを支えたい", type: 6 } },
+  { a: { text: "自分のことは、あまり人に話さない", type: 5 }, b: { text: "相手のことを、よく聞いて覚えている", type: 2 } },
+  { a: { text: "迷ったときは、信頼できる人に相談する", type: 6 }, b: { text: "迷ったときは、自分の心の声を聞く", type: 4 } },
+  { a: { text: "忙しいときは、人のことより自分の目標を優先する", type: 3 }, b: { text: "忙しいときでも、頼まれると引き受けてしまう", type: 2 } },
+  { a: { text: "ルールにしばられるのは、苦手だ", type: 7 }, b: { text: "ルールがあるほうが、動きやすい", type: 6 } },
+  { a: { text: "落ちこむと、一人で自分の気持ちにひたりたくなる", type: 4 }, b: { text: "落ちこむと、だれかの役に立つことで元気を取りもどす", type: 2 } },
+  { a: { text: "うまくいかなかったときのことを、先に考えておく", type: 6 }, b: { text: "うまくいって認められる自分を、先に思いえがく", type: 3 } },
+  { a: { text: "自分のペースは、あまり乱されたくない", type: 9 }, b: { text: "自分のペースを乱しても、人のために動きたい", type: 2 } },
+  { a: { text: "自分の力で、まわりを動かしたい", type: 8 }, b: { text: "自分の知識で、まわりの役に立ちたい", type: 5 } },
+  { a: { text: "人と同じになるのは、なんだか落ち着かない", type: 4 }, b: { text: "ルールから外れるのは、なんだか落ち着かない", type: 1 } },
+  { a: { text: "不安なときは、だれかと一緒にいたい", type: 6 }, b: { text: "不安なときは、一人で考えを整理したい", type: 5 } },
+  { a: { text: "人の上に立つより、みんなと横に並んでいたい", type: 9 }, b: { text: "みんなと並ぶより、前に立って引っぱりたい", type: 8 } },
+  { a: { text: "一人で考える時間がないと、疲れてしまう", type: 5 }, b: { text: "やるべきことが片付いていないと、落ち着かない", type: 1 } },
+  { a: { text: "だれとでも、そこそこうまくやれる", type: 9 }, b: { text: "大人数でいるより、興味のあることを一人でじっくり深めたい", type: 5 } },
+];
+
+const TYPES = {
+  1: { name: "きっちり品質タイプ", short: "きっちり", catch: "正しく、ていねいに仕上げる人",
+       values: ["正しさ", "ていねいさ", "誠実さ"],
+       gs: "搭乗手続きで、パスポートや荷物の決まりを一つずつ正確に確かめ、時間どおりの出発を守る場面",
+       hotel: "客室やレストランの準備を細かい所まで整え、いつ来ても同じ質でお迎えする場面",
+       grow: "自分にも人にも厳しくなりすぎず、「ここまでできたらOK」と認めるゆとり",
+       more: [{ field: "決まりと品質を守る仕事", eg: "経理・品質管理・事務" }, { field: "人のお手本になる仕事", eg: "研修の担当・教える仕事" }, { field: "仕事のやり方を良くする仕事", eg: "安全管理・業務の見直し" }] },
+  2: { name: "気配りサポートタイプ", short: "気配り", catch: "人の役に立つことが、いちばんの力になる人",
+       values: ["思いやり", "感謝", "人とのつながり"],
+       gs: "一人で旅をするお年寄りやお子さまに声をかけ、搭乗口まで安心して進めるよう気を配る場面",
+       hotel: "お客さまの「ちょっと困った」に気づいて、言われる前に手を差し出す場面",
+       grow: "人のためだけでなく、自分がしてほしいことも言葉にすること",
+       more: [{ field: "人を支え、お世話をする仕事", eg: "看護・介護・保育" }, { field: "人の相談にのる仕事", eg: "キャリア相談・人事・カウンセラー" }, { field: "お客さまに寄り添う接客", eg: "ブライダル・旅行の窓口" }] },
+  3: { name: "目標達成タイプ", short: "目標達成", catch: "目標を決めて、結果を出す人",
+       values: ["目標", "成長", "結果"],
+       gs: "混み合うカウンターで、手続きを手早く正確に進め、お客さまの待ち時間を短くする場面",
+       hotel: "お客さまの満足度や予約の数など、目に見える目標に向けてチームで工夫する場面",
+       grow: "結果だけでなく、途中でがんばった自分や仲間も認めること",
+       more: [{ field: "目標や数字を追いかける仕事", eg: "営業・販売・企画" }, { field: "人前で伝える仕事", eg: "広報・イベントの司会" }, { field: "チームを引っぱって結果を出す仕事", eg: "店長・プロジェクトのリーダー" }] },
+  4: { name: "感性クリエイタータイプ", short: "感性", catch: "自分らしさで、人の心を動かす人",
+       values: ["自分らしさ", "感性", "本物"],
+       gs: "旅立つお客さまの気持ちに寄り添い、心に残るひとことを添える場面",
+       hotel: "記念日のお客さまに、その人だけの演出や飾りつけを考える場面",
+       grow: "気持ちの波がある日も、決まった手順を続けられる工夫",
+       more: [{ field: "感性で表現する仕事", eg: "デザイン・写真・ブライダルの演出" }, { field: "一人ひとりに合わせてつくる仕事", eg: "ウェディングプランナー・コンシェルジュ" }, { field: "人の心に寄り添う仕事", eg: "美容・カウンセラー" }] },
+  5: { name: "じっくり探究タイプ", short: "探究", catch: "よく調べて、考えてから動く人",
+       values: ["知ること", "考えること", "自分のペース"],
+       gs: "遅れや欠航のとき、状況を落ち着いて整理し、お客さまに分かりやすく説明する場面",
+       hotel: "館内やまわりの観光を深く調べ、お客さまの質問にくわしく答える場面",
+       grow: "考えがまとまる前でも、まわりに少しずつ伝えてみること",
+       more: [{ field: "調べて分析する仕事", eg: "リサーチ・データ分析・研究" }, { field: "専門の知識を深める仕事", eg: "通訳・旅行の企画・システム" }, { field: "しくみを整える仕事", eg: "予約の管理・運航の計画" }] },
+  6: { name: "チーム安心タイプ", short: "安心", catch: "しっかり備えて、仲間と安心をつくる人",
+       values: ["安心", "信頼", "チームワーク"],
+       gs: "保安や手続きの決まりを守り、チームで声をかけ合って安全な出発を支える場面",
+       hotel: "先輩や仲間と連絡を取り合い、トラブルが起きないよう先回りして備える場面",
+       grow: "心配しすぎたときは、「もう十分準備した」と自分を信じること",
+       more: [{ field: "安全と安心を守る仕事", eg: "保安・運航管理・防災" }, { field: "チームを支える仕事", eg: "総務・事務局・サブリーダー" }, { field: "決まりに沿って確実に進める仕事", eg: "公務員・銀行・手続きの窓口" }] },
+  7: { name: "わくわく企画タイプ", short: "わくわく", catch: "楽しいことを見つけて、まわりを明るくする人",
+       values: ["楽しさ", "新しい体験", "自由"],
+       gs: "毎日ちがうお客さまや行き先に出会い、空港の雰囲気を明るくする場面",
+       hotel: "観光のおすすめやイベントを楽しく案内して、旅のわくわくを広げる場面",
+       grow: "楽しいことのあとに、地味な作業も最後までやり切ること",
+       more: [{ field: "新しい体験を企画する仕事", eg: "旅行やイベントの企画" }, { field: "人を楽しませる仕事", eg: "テーマパーク・ツアーガイド" }, { field: "毎日ちがう現場で動く仕事", eg: "客室乗務員・SNSの運用・広報" }] },
+  8: { name: "頼れるリーダータイプ", short: "リーダー", catch: "先頭に立って、道を切り開く人",
+       values: ["自分で決めること", "強さ", "人を守ること"],
+       gs: "急なトラブルのとき、すばやく判断してまわりに声をかけ、お客さまを守る場面",
+       hotel: "大きな宴会やイベントの現場で、チームを引っぱって進める場面",
+       grow: "強さと同じくらい、人の意見をいったん受けとめるやさしさ",
+       more: [{ field: "現場を仕切る仕事", eg: "店長・宴会の責任者・現場監督" }, { field: "交渉して道を切り開く仕事", eg: "営業・起業" }, { field: "人を守る仕事", eg: "警備・救急・トラブル対応の責任者" }] },
+  9: { name: "おだやか調整タイプ", short: "おだやか", catch: "まわりと調和して、場をやわらげる人",
+       values: ["おだやかさ", "調和", "受けとめること"],
+       gs: "いらだっているお客さまの話を落ち着いて聞き、その場の空気をやわらげる場面",
+       hotel: "ロビーやラウンジで、どのお客さまもゆったりくつろげる時間をつくる場面",
+       grow: "みんなに合わせるだけでなく、自分の「こうしたい」も伝えること",
+       more: [{ field: "人と人の間をとりもつ仕事", eg: "受付・調整役・コールセンター" }, { field: "くつろぎをつくる仕事", eg: "ラウンジ・スパ・旅館" }, { field: "長く寄り添う仕事", eg: "介護・図書館・事務" }] },
+};
+
+// タイプの特徴（エニアグラムの適職の冊子を読み、授業用に自分の言葉で書きなおしたもの。冊子の文は写していない）
+// model＝成長のときにお手本になるタイプ（エニアグラムの図の矢印の向き 1→7→5→8→2→4→1、3→6→9→3）
+const DETAILS = {
+  1: { strong: ["細かい所まで、正確に仕上げる", "決めたことを、こつこつ続ける", "だれにでも、公平にていねいに接する"],
+       habit: "小さなミスが気になり、自分にも人にも厳しくなりやすい",
+       power: "やり方や決まりがはっきりしていて、質の高い仕事を任されたとき",
+       hard: "方針がころころ変わったり、よく確かめないまま急いで決めたりする場面",
+       voice: "ここ、もう少し良くできるはず",
+       model: [7, "気楽さ"] },
+  2: { strong: ["人が困っていることに、すぐ気づく", "相手の良いところを見つけて、伸ばす", "チームの右腕になって支える"],
+       habit: "人のために動きすぎて、自分のことが後回しになりやすい",
+       power: "目の前の人から「ありがとう」と言ってもらえる、人と近い距離の仕事",
+       hard: "一日じゅう一人で、だれとも話さずに作業を続ける場面",
+       voice: "あの人、何か困っていないかな",
+       model: [4, "自分の気持ちにも目を向けること"] },
+  3: { strong: ["目標を決めて、段取りよく進める", "状況が変わっても、すぐに切りかえる", "仲間のやる気を引き出す"],
+       habit: "結果を急ぐあまり、まわりの気持ちを置いていきやすい",
+       power: "目標がはっきりしていて、がんばりが目に見える形で認められるとき",
+       hard: "結果が出るまで何か月もかかる、ゴールの見えない仕事",
+       voice: "どうしたら、もっとうまくいく？",
+       model: [6, "一つひとつに誠実に向き合うこと"] },
+  4: { strong: ["人の気持ちの小さな動きに気づく", "きれいなもの・本物を見分ける目がある", "感じたことを形にして表現できる"],
+       habit: "気持ちの波が大きく、人とくらべて落ちこみやすい",
+       power: "自分らしい工夫を任され、心から意味があると思える仕事",
+       hard: "全員が同じやり方で、だれがやっても同じになる仕事",
+       voice: "自分らしさを、わかってほしい",
+       model: [1, "こつこつ積み上げる力"] },
+  5: { strong: ["物事のしくみや、本当の理由を見抜く", "興味のある分野を、とことん深める", "あわてず、落ち着いて判断できる"],
+       habit: "考えすぎて動き出しが遅れたり、人と距離をとりすぎたりしやすい",
+       power: "一人で考える時間があり、自分の知識が役に立つとき",
+       hard: "休む間もなく走り回り、ずっと人と話し続ける場面",
+       voice: "なぜ、そうなるんだろう？",
+       model: [8, "考える前に一歩ふみ出す勇気"] },
+  6: { strong: ["任されたことを、最後までやりとげる", "先回りして、困りごとに備える", "仲間を大切にして、チームをまとめる"],
+       habit: "心配しすぎて、まだ起きていない悪いことまで考えこみやすい",
+       power: "役割や決まりがはっきりしていて、信頼できる先輩や仲間がいるとき",
+       hard: "準備ができないまま、その場ですぐ決めるように言われる場面",
+       voice: "何か見落としていないかな？",
+       model: [9, "「なんとかなる」というおおらかさ"] },
+  7: { strong: ["何でも前向きにとらえる", "思いついたら、すぐ動く", "アイデアで場を明るくする"],
+       habit: "新しいことに目がいき、始めたことが途中になりやすい",
+       power: "毎日ちがう出会いや変化があり、自由にアイデアを出せるとき",
+       hard: "毎日同じことのくり返しで、変化の少ない仕事",
+       voice: "次は、何をして楽しもうかな",
+       model: [5, "一つのことに集中して深める力"] },
+  8: { strong: ["自分で決めて、すぐ行動する", "むずかしいことにも正面から向き合う", "仲間を守り、まわりから頼られる"],
+       habit: "自分では普通のつもりでも、相手には強く伝わりやすい",
+       power: "任せてもらえて、自分の判断で進められるとき",
+       hard: "一つひとつ許可をもらわないと、先に進めない仕事",
+       voice: "ここで引いたら負けだ",
+       model: [2, "人にやさしく接すること"] },
+  9: { strong: ["相手の話をよく聞き、受けとめる", "どの立場の人の気持ちもわかる", "落ち着いていて、まわりを安心させる"],
+       habit: "もめごとをさけるあまり、自分の意見を言わずに先のばしにしやすい",
+       power: "人のつながりを大切にする、落ち着いた職場",
+       hard: "期限に追われ、すぐに決めることを求められ続ける場面",
+       voice: "なるようになるから、だいじょうぶ",
+       model: [3, "自分から動く行動力"] },
+};
+
+// 結果画面の「AIに送る文」。{...} を表示中のタイプの中身で置き換える。
+// {second} は「もう一つの一面」に出ているタイプ名（3タイプ以上の同点では、ほかの同点タイプ名を「・」でつなぐ）。
+// {more} は more の field を「／」でつないだもの（例：人を支え、お世話をする仕事／人の相談にのる仕事／…）。
+const AI_MESSAGE_TEMPLATE =
+`性格を9つのタイプに分けるエニアグラムという考え方をもとにした、2択48問の「お仕事タイプ診断」を受けました。
+私の結果は「{name}」（エニアグラムのタイプ{num}「{ennea}」にあたるタイプ）でした。「{catch}」というタイプで、大切にしている価値観は「{values}」です。もう一つの一面として「{second}」も出ました。
+このタイプが本当に私に合っているか、私の体験から確かめたいです。あなたは私の話を聞く聞き役になってください。
+
+【質問のしかた】
+・質問は1回に1つだけ。全部で5つまでにしてください。
+・1つ目は、私の価値観（{values}）に近い体験があるかを聞いてください。
+・私は単語や短い文で答えます。「なぜ？」「具体的には？」「そのあとどうなった？」と聞いて深めてください。
+・私が「わからない」と答えたら、答えの例を3つ出してください。
+・質問の前に、私の答えをほめたり、まとめたりしないでください。
+・エニアグラムの専門の言葉は使わず、やさしい言葉で質問してください。
+
+【5つ聞き終えたら】
+下の形のとおりに、カードを出してください。見出しの言葉・順番・記号は変えないでください。表・太字・絵文字は使わないでください。
+
+お仕事タイプ診断カード
+■タイプ名：{name}
+■似合う仕事の場面
+　グランドスタッフなら：（1文・40字まで）
+　ホテルなら：（1文・40字まで）
+■そう思う理由：（私が大切にしていることを1文・40字まで）
+■根拠の体験：（私が答えた話だけで2文まで。私の言葉をできるだけそのまま使う）
+■これから伸ばすこと：（1文・30字まで）
+
+・根拠の体験には、私が言っていないことを書かないでください。
+・参考：このタイプに似合う仕事の場面は「{gs}」「{hotel}」、これから伸ばすことは「{grow}」です。私の話に合わせて言いかえてください。
+
+カードのすぐ下に、ほかに向いていそうな仕事を3つ、次の形で出してください。診断では「{more}」が例として出ました。
+■ほかに向いていそうな仕事
+・仕事の名前：理由（私の話から1行）
+カードと仕事の3つのほかには、何も書かないでください。`;
+const AI_MESSAGE_2 =
+`この診断カードをもとに、私が目指す仕事の志望理由を300字で書いてください。
+・次の順で書いてください。
+　①結論：この仕事でやりたいこと（似合う仕事の場面）
+　②理由：なぜそう思うのか（そう思う理由）
+　③具体例：きっかけになった体験（根拠の体験）
+　④結論：入ってから、どう活かし、どう伸ばすか（これから伸ばすこと）
+・使う体験は、下に書いた1つだけにしてください。
+・私が話していないことは足さないでください。足りない所は「要確認」と書いてください。
+・です・ます調で書いてください。
+目指す仕事：［グランドスタッフ／ホテル］
+使う体験：［カードの根拠の体験から1つ］`;
+const AI_MESSAGE_3 =
+`このカードを、縦長のカード画像にしてください。
+・いちばん上に、タイプ名
+・真ん中に、添付した画像のグラフをそのまま入れる
+　（形・点数・タイプ名を変えない）
+・下に、根拠の体験の場面のイラスト
+・絵の中の私：［男性／女性］
+・文字は、タイプ名とグラフの中の文字だけ`;
+(() => {
+  const $ = id => document.getElementById(id);
+  const screens = ['start', 'question', 'breakScreen', 'tieChoice', 'result'];
+  const STORAGE_KEY = 'work-type-quiz-48';
+  const TOTAL = 48;
+  const answers = [];
+  let current = 0;
+  let topTies = [];
+  let primaryType = null;
+  let secondaryType = null;
+  let displayedType = null;
+  const copyTimers = {copyButton: null, copyButton2: null, copyButton3: null};
+  const LAST_KEY = 'work-type-quiz-48-last';
+  let choiceLocked = false;
+  let scores = Array(10).fill(0);
+  let savedType = null;
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({answers, current, selectedType: savedType})); } catch (_) { /* storage may be unavailable */ }
+  }
+  function clearSaved() { try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* storage may be unavailable */ } }
+  function roundOneScores() {
+    const result = Array(10).fill(0);
+    answers.slice(0, 36).forEach(type => { result[type] += 1; });
+    return result;
+  }
+  function questionSequence() {
+    if (answers.length < 36) return QUESTIONS.slice(0, 36);
+    const firstScores = roundOneScores();
+    const finalists = Array.from({length: 9}, (_, i) => i + 1)
+      .sort((a, b) => firstScores[b] - firstScores[a] || a - b).slice(0, 4)
+      .sort((a, b) => a - b);
+    const [f1, f2, f3, f4] = finalists;
+    const pairs = [[f1,f2], [f3,f4], [f1,f3], [f2,f4], [f1,f4], [f2,f3]];
+    const findPair = (round, a, b) => QUESTIONS.slice(round * 36, (round + 1) * 36)
+      .find(item => [item.a.type, item.b.type].includes(a) && [item.a.type, item.b.type].includes(b));
+    return [...QUESTIONS.slice(0, 36), ...[1, 2].flatMap(round => pairs.map(([a, b]) => findPair(round, a, b)))];
+  }
+  function load() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!data || !Array.isArray(data.answers) || !Number.isInteger(data.current) || data.current < 0 || data.current > TOTAL || data.answers.length !== data.current) return;
+      answers.push(...data.answers);
+      if (!answers.every((type, i) => { const item = questionSequence()[i]; return item && (type === item.a.type || type === item.b.type); })) { answers.length = 0; return; }
+      current = data.current;
+      savedType = Number.isInteger(data.selectedType) && data.selectedType >= 1 && data.selectedType <= 9 ? data.selectedType : null;
+      if (current === TOTAL) renderResult(savedType);
+      else { $('startButton').textContent = `つづきから（${current + 1}問目）`; $('freshButton').hidden = false; }
+    } catch (_) { answers.length = 0; }
+  }
+  function show(id) {
+    screens.forEach(name => $(name).classList.toggle('active', name === id));
+    window.scrollTo(0, 0);
+  }
+  function renderQuestion() {
+    const item = questionSequence()[current];
+    $('progressText').textContent = `${current + 1} / ${TOTAL}`;
+    $('progressBar').setAttribute('aria-valuenow', String(current + 1));
+    $('progressFill').style.width = `${(current + 1) / TOTAL * 100}%`;
+    $('questionNumber').textContent = String(current + 1).padStart(3, '0');
+    $('optionA').classList.remove('selected');
+    $('optionB').classList.remove('selected');
+    $('optionA').textContent = item.a.text;
+    $('optionB').textContent = item.b.text;
+    $('backButton').hidden = current === 0;
+    $('topBackButton').hidden = current === 0;
+    show('question');
+  }
+  function choose(key) {
+    if (choiceLocked) return;
+    choiceLocked = true;
+    $(key === 'a' ? 'optionA' : 'optionB').classList.add('selected');
+    answers[current] = questionSequence()[current][key].type;
+    current += 1;
+    save();
+    setTimeout(() => {
+      choiceLocked = false;
+      if (current === 36) showBreak();
+      else if (current < TOTAL) renderQuestion();
+      else renderResult();
+    }, 400);
+  }
+  function showBreak() {
+    $('breakHeading').textContent = '36問おわりました';
+    $('breakText').textContent = 'あと12問です。ここからは、点数の高かった4つのタイプを、もう一度くらべます。ここまでの答えは保存されています';
+    show('breakScreen');
+  }
+  function scoreTypes() {
+    const scores = Array(10).fill(0);
+    answers.forEach(type => { scores[type] += 1; });
+    return scores;
+  }
+  function headToHead(a, b) {
+    let aChosen = 0, bChosen = 0;
+    questionSequence().forEach((question, i) => {
+      if (i >= answers.length || ![question.a.type, question.b.type].includes(a) || ![question.a.type, question.b.type].includes(b)) return;
+      if (answers[i] === a) aChosen++;
+      if (answers[i] === b) bChosen++;
+    });
+    if (aChosen !== bChosen) return aChosen > bChosen ? a : b;
+    const firstScores = roundOneScores();
+    return firstScores[a] !== firstScores[b] ? (firstScores[a] > firstScores[b] ? a : b) : Math.min(a, b);
+  }
+  function showTieChoice() {
+    $('tieHeading').innerHTML = `1位が${topTies.length}つのタイプで同点です`;
+    $('tieCards').replaceChildren(...topTies.map(type => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'choice tie-card';
+      const name = document.createElement('span');
+      name.textContent = TYPES[type].name;
+      const catchLine = document.createElement('small');
+      catchLine.textContent = TYPES[type].catch;
+      card.appendChild(name);
+      card.appendChild(catchLine);
+      card.addEventListener('click', () => {
+        primaryType = type;
+        secondaryType = null;
+        savedType = type; save();
+        renderType(type);
+        show('result');
+      });
+      return card;
+    }));
+    show('tieChoice');
+  }
+  function messageFor(type) {
+    const info = TYPES[type];
+    const otherTypes = topTies.length >= 3 ? topTies.filter(other => other !== type) : [type === primaryType ? secondaryType : primaryType];
+    const ENNEA = ['', '改革する人', '人を助ける人', '達成する人', '個性的な人', '調べる人', '忠実な人', '熱中する人', '挑戦する人', '平和をもたらす人'];
+    const fields = {second: otherTypes.map(other => `${TYPES[other].name}（タイプ${other}）`).join('・'), num: type, ennea: ENNEA[type], name: info.name, catch: info.catch, values: info.values.join('・'), gs: info.gs, hotel: info.hotel, grow: info.grow, more: info.more.map(item => item.field).join('／')};
+    return AI_MESSAGE_TEMPLATE.replace(/\{(second|num|ennea|name|catch|values|gs|hotel|grow|more)\}/g, (_, key) => fields[key]);
+  }
+  function renderType(type) {
+    displayedType = type;
+    renderScores(type);
+    const info = TYPES[type];
+    $('typeName').textContent = info.name;
+    $('typeCatch').textContent = info.catch;
+    $('values').replaceChildren(...info.values.map(value => {
+      const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = value; return chip;
+    }));
+    $('gs').textContent = info.gs;
+    const detail = DETAILS[type];
+    const detailRows = [['長所', detail.strong], ['気をつけたいクセ', detail.habit], ['力が出るとき', detail.power], ['苦手になりやすい場面', detail.hard], ['心の中の口ぐせ', '「' + detail.voice + '」'], ['お手本になるタイプ', TYPES[detail.model[0]].name + 'の、' + detail.model[1]]];
+    $('typeDetail').replaceChildren(...detailRows.map(([label, body]) => {
+      const row = document.createElement('div'); row.className = 'scene';
+      const heading = document.createElement('b'); heading.textContent = label; row.append(heading);
+      (Array.isArray(body) ? body.map(item => '・' + item) : [body]).forEach(text => {
+        const line = document.createElement('p'); line.textContent = text; row.append(line);
+      });
+      return row;
+    }));
+    $('hotel').textContent = info.hotel;
+    $('moreJobs').replaceChildren(...info.more.map(({field, eg}) => {
+      const row = document.createElement('div'); row.className = 'scene more-row';
+      const heading = document.createElement('div'); heading.className = 'more-field'; heading.textContent = field;
+      const example = document.createElement('p'); example.textContent = '例：' + eg;
+      row.append(heading, example); return row;
+    }));
+    $('grow').textContent = info.grow;
+    $('aiMessage').textContent = messageFor(type);
+    $('aiMessage2').textContent = AI_MESSAGE_2;
+    $('aiMessage3').textContent = AI_MESSAGE_3;
+    const another = $('anotherText');
+    another.replaceChildren();
+    $('anotherCatch').hidden = topTies.length >= 3 || type !== primaryType;
+    if (topTies.length >= 3) {
+      another.textContent = '同じ点数のタイプが、ほかにもあります。';
+      $('switchButton').textContent = '同点のタイプを見る →';
+    } else if (type === primaryType) {
+      another.append('あなたには、');
+      const name = document.createElement('b'); name.textContent = TYPES[secondaryType].name;
+      another.append(name, 'の一面もあります。');
+      $('anotherCatch').textContent = TYPES[secondaryType].catch;
+      $('switchButton').textContent = 'この一面をくわしく見る →';
+    } else {
+      another.append('いま表示しているのは、もう一つの一面の');
+      const name = document.createElement('b'); name.textContent = TYPES[secondaryType].name;
+      another.append(name, 'です。');
+      $('switchButton').textContent = `← 1位の${TYPES[primaryType].name}に戻る`;
+    }
+    clearTimeout(copyTimers.copyButton);
+    clearTimeout(copyTimers.copyButton2);
+    clearTimeout(copyTimers.copyButton3);
+    $('copyButton').textContent = 'コピーする';
+    $('copyButton2').textContent = 'コピーする';
+    $('copyButton3').textContent = 'コピーする';
+  }
+  function renderScores(type) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const totals = scoreTypes(), MAX = 14;
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '-10 22 340 256');
+    svg.setAttribute('class', 'radar');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '9タイプの得点バランス');
+    const point = (number, radius) => {
+      const angle = (number - 1) * Math.PI * 2 / 9 - Math.PI / 2;
+      return [160 + Math.cos(angle) * radius, 150 + Math.sin(angle) * radius];
+    };
+    const add = (tag, attrs, content) => {
+      const node = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+      if (content !== undefined) node.textContent = content;
+      svg.appendChild(node);
+      return node;
+    };
+    const points = radius => Array.from({length: 9}, (_, i) => point(i + 1, radius).join(',')).join(' ');
+    [0.25, 0.5, 0.75, 1].forEach(ratio => add('polygon', {points: points(ratio * 80), fill: 'none', stroke: '#e7e7e7', 'stroke-width': 1}));
+    for (let number = 1; number <= 9; number++) {
+      const [x, y] = point(number, 80);
+      add('line', {x1: 160, y1: 150, x2: x, y2: y, stroke: '#e7e7e7', 'stroke-width': 1});
+    }
+    add('polygon', {points: Array.from({length: 9}, (_, i) => point(i + 1, totals[i + 1] / MAX * 80).join(',')).join(' '), fill: '#eed2cd', 'fill-opacity': 0.55, stroke: '#c9a9a3', 'stroke-width': 1.5});
+    for (let number = 1; number <= 9; number++) {
+      const [x, y] = point(number, totals[number] / MAX * 80);
+      add('circle', {cx: x, cy: y, r: number === type ? 4 : 2.5, fill: number === type ? '#b98f88' : '#c9a9a3'});
+      const [axisX, axisY] = point(number, 96);
+      const side = axisX < 139 ? 'end' : axisX > 181 ? 'start' : 'middle';
+      const labelX = side === 'start' ? axisX - 4 : side === 'end' ? axisX + 4 : axisX;
+      add('text', {x: labelX, y: axisY + 4, 'text-anchor': side, 'font-size': 13, 'font-weight': number === type ? 700 : 400, fill: '#4c4948'}, `${TYPES[number].short} ${totals[number]}`);
+    }
+    $('radarChart').replaceChildren(svg);
+  }
+  function renderResult(selectedType = null) {
+    scores = scoreTypes();
+    const highest = Math.max(...scores.slice(1));
+    topTies = Array.from({length: 9}, (_, i) => i + 1).filter(type => scores[type] === highest);
+    if (topTies.length >= 3) {
+      if (!selectedType || !topTies.includes(selectedType)) {
+        primaryType = null; secondaryType = null; showTieChoice(); return;
+      }
+      primaryType = selectedType;
+      secondaryType = null;
+    } else if (topTies.length === 2) {
+      primaryType = headToHead(topTies[0], topTies[1]);
+      secondaryType = topTies.find(type => type !== primaryType);
+    } else {
+      primaryType = topTies[0];
+      const nextHighest = Math.max(...scores.slice(1).filter((_, i) => i + 1 !== primaryType));
+      const runnersUp = Array.from({length: 9}, (_, i) => i + 1).filter(type => scores[type] === nextHighest && type !== primaryType);
+      secondaryType = runnersUp.length === 2 ? headToHead(runnersUp[0], runnersUp[1]) : runnersUp[0];
+    }
+    savedType = primaryType; save();
+    renderType(primaryType);
+    show('result');
+  }
+  function fallbackCopy(value) {
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } finally { field.remove(); }
+    return copied;
+  }
+  async function copyMessage(fieldId, buttonId) {
+    const value = $(fieldId).textContent;
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(value); copied = true; } catch (_) { /* fallback below */ }
+    }
+    if (!copied) { try { copied = fallbackCopy(value); } catch (_) { copied = false; } }
+    if (copied) {
+      $(buttonId).textContent = 'コピーしました。ChatGPTに貼って送ろう';
+      clearTimeout(copyTimers[buttonId]);
+      copyTimers[buttonId] = setTimeout(() => { $(buttonId).textContent = 'コピーする'; }, 3000);
+    } else {
+      const message = $(fieldId);
+      const range = document.createRange();
+      range.selectNodeContents(message);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      message.scrollIntoView({block: 'nearest'});
+      $(buttonId).textContent = 'うまくコピーできないときは、上の文を長押しして全部コピーしてください';
+    }
+  }
+  $('startButton').addEventListener('click', renderQuestion);
+  $('freshButton').addEventListener('click', reset);
+  $('continueButton').addEventListener('click', renderQuestion);
+  $('optionA').addEventListener('click', () => choose('a'));
+  $('optionB').addEventListener('click', () => choose('b'));
+  function goBack() { if (!choiceLocked && current > 0) { current -= 1; answers.length = current; savedType = null; save(); renderQuestion(); } }
+  $('backButton').addEventListener('click', goBack);
+  $('topBackButton').addEventListener('click', goBack);
+  $('breakBackButton').addEventListener('click', goBack);
+  $('tieBackButton').addEventListener('click', goBack);
+  $('switchButton').addEventListener('click', () => {
+    if (topTies.length >= 3) showTieChoice();
+    else { renderType(displayedType === primaryType ? secondaryType : primaryType); window.scrollTo(0, 0); }
+  });
+  $('copyButton').addEventListener('click', () => copyMessage('aiMessage', 'copyButton'));
+  $('copyButton2').addEventListener('click', () => copyMessage('aiMessage2', 'copyButton2'));
+  $('copyButton3').addEventListener('click', () => copyMessage('aiMessage3', 'copyButton3'));
+  function readLast() {
+    try {
+      const data = JSON.parse(localStorage.getItem(LAST_KEY));
+      return data && Array.isArray(data.answers) && data.answers.length === TOTAL ? data : null;
+    } catch (_) { return null; }
+  }
+  function updateRestore() { $('restoreButton').hidden = !readLast(); }
+  function reset() {
+    if (current === TOTAL) { try { localStorage.setItem(LAST_KEY, JSON.stringify({answers: answers.slice(), selectedType: savedType})); } catch (_) { /* storage may be unavailable */ } }
+    ['copyButton', 'copyButton2', 'copyButton3'].forEach(id => { clearTimeout(copyTimers[id]); $(id).textContent = 'コピーする'; });
+    clearSaved(); current = 0; answers.length = 0; topTies = []; primaryType = null; secondaryType = null; displayedType = null; savedType = null; $('startButton').textContent = '診断をはじめる'; $('freshButton').hidden = true; updateRestore(); show('start');
+  }
+  function restoreLast() {
+    const last = readLast();
+    if (!last) { updateRestore(); return; }
+    answers.length = 0; answers.push(...last.answers); current = TOTAL;
+    savedType = Number.isInteger(last.selectedType) ? last.selectedType : null;
+    $('startButton').textContent = '診断をはじめる'; $('freshButton').hidden = true;
+    save(); renderResult(savedType);
+  }
+  $('resetButton').addEventListener('click', reset);
+  $('restoreButton').addEventListener('click', restoreLast);
+  load();
+  updateRestore();
+})();
+</script></body></html>
